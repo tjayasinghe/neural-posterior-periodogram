@@ -4,6 +4,11 @@
 and is the default for those weights in `src/eval_real.py`. See the
 [four-version benchmark and independent Mira validation](results/tables_v42.md).
 
+The [seven-survey GPU comparison](CLASSICAL_V42.md) measures period recovery
+and runtime for v4.2, GLS, MHAOV, PDM and conditional entropy on 4,279 stars.
+See the [full results](results/classical_v42.md) for per-survey timings,
+coverage and harmonic matches.
+
 A simulation-trained, candidate-relational neural periodogram for irregularly sampled,
 multi-band (≤3 filters) light curves. For each light curve it returns:
 

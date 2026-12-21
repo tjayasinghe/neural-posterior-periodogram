@@ -12,7 +12,8 @@ import sys
 import time
 import warnings
 
-os.environ.setdefault("CUDA_VISIBLE_DEVICES", "-1")  # CPU only: the GPU is training
+if __name__ == "__main__":
+    os.environ.setdefault("CUDA_VISIBLE_DEVICES", "-1")  # The standalone legacy benchmark is CPU only.
 os.environ.setdefault("NUMBA_NUM_THREADS", "6")
 warnings.filterwarnings("ignore")
 
