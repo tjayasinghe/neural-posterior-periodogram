@@ -133,14 +133,7 @@ def benchmark(survey, model, out, resume):
                       frame[times].sum().round(2).to_dict(), flush=True)
 
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--out", type=Path, default=OUT)
-    parser.add_argument("--resume", action="store_true")
-    parser.add_argument("--surveys", nargs="+", choices=SURVEYS,
-                        default=["lsst", "tess", "s82", "asassn", "gaia", "ztf", "ogle"])
-    args = parser.parse_args()
-    args.out.mkdir(exist_ok=True, parents=True)
+def configuration():
     config = dict(gpu=torch.cuda.get_device_name(), runtime=cp.cuda.runtime.runtimeGetVersion(),
                   driver=cp.cuda.runtime.driverGetVersion(), torch=str(torch.__version__),
                   cupy=cp.__version__, cuperiod=version("cuperiod"), cufinufft=version("cufinufft"),
@@ -149,6 +142,18 @@ def main():
                   backends=BACKENDS, n_boot=30, batch_size=64,
                   threads={v: os.getenv(v) for v in ("OMP_NUM_THREADS","MKL_NUM_THREADS",
                                                       "OPENBLAS_NUM_THREADS","NUMBA_NUM_THREADS")})
+    return config
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--out", type=Path, default=OUT)
+    parser.add_argument("--resume", action="store_true")
+    parser.add_argument("--surveys", nargs="+", choices=SURVEYS,
+                        default=["lsst", "tess", "s82", "asassn", "gaia", "ztf", "ogle"])
+    args = parser.parse_args()
+    args.out.mkdir(exist_ok=True, parents=True)
+    config = configuration()
     spec = args.out / "config.json"
     if args.resume and (not spec.exists() or json.loads(spec.read_text()) != config):
         parser.error("Resume requires a matching saved configuration")

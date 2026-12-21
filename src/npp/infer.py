@@ -222,7 +222,7 @@ def _apply_refinement(m, r, q, p_qp):
 
 @torch.no_grad()
 def predict(model, lcs, device="cuda", batch_size=64, n_modes=5, min_prob=0.02, do_refine=True,
-            n_boot=30, refine_backend=None):
+            n_boot=30, refine_backend=None, _prepared=None):
     """Posterior modes per light curve. ``model`` is one NPP model or a list (an ensemble:
     member probabilities are averaged). Each mode's sigma_f combines the likelihood width
     with the network's sigma weighted by P(quasi-periodic class):
@@ -258,10 +258,13 @@ def predict(model, lcs, device="cuda", batch_size=64, n_modes=5, min_prob=0.02, 
     if cur:
         chunks.append(cur)
     for chunk in chunks:
-        if pool is not None:
+        if pool is not None and (_prepared is None or pool.total_bytes() > 512 * 1024**2):
             pool.free_all_blocks()
-        prepared = [prepare_lc(lc) for lc in chunk]
-        batch, info = make_batch(chunk, device, prepared=prepared, pairs=pairs)
+        reuse = _prepared is not None
+        prepared = [prepare_lc(lc, compiled=reuse) for lc in chunk]
+        if reuse:
+            _prepared.update((id(lc), p) for lc, (p, _) in zip(chunk, prepared))
+        batch, info = make_batch(chunk, device, prepared=prepared, pairs=pairs, inference=reuse)
         prob, pper, cls, dmu, dls, agree = _ensemble_outputs(models, batch)
         del batch
         all_modes, problems = [], []

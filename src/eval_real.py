@@ -1,6 +1,6 @@
 """Run NPP on a real dataset and score it against the catalogue and the classical baselines.
 
-    python src/eval_real.py models/npp_prod_v4.pt gaia [--pipeline v4.2]
+    python src/eval_real.py models/npp_prod_v4.pt gaia [--pipeline v4.3]
 """
 
 from __future__ import annotations
@@ -91,7 +91,7 @@ def main():
     ap.add_argument("ckpt")
     ap.add_argument("dataset")
     ap.add_argument("--tag")
-    ap.add_argument("--pipeline", choices=("auto", "v3", "v4", "v4.1", "v4.2"), default="auto",
+    ap.add_argument("--pipeline", choices=("auto", "v3", "v4", "v4.1", "v4.2", "v4.3"), default="auto",
                     help=f"auto selects {LATEST_PIPELINE} for v4 weights and v3 for older checkpoints")
     ap.add_argument("--no-refine", action="store_true")
     ap.add_argument("--n-boot", type=int, default=30)
@@ -108,10 +108,10 @@ def main():
     if args.tag is None:
         args.tag = pipeline.replace(".", "") if v4 else "v1"
     if v4:
-        from npp.v4 import predict_v4, predict_v41, predict_v42
+        from npp.v4 import predict_v4, predict_v41, predict_v42, predict_v43
         if args.no_refine:
             ap.error("v4 requires refinement. Use --pipeline v3 --no-refine for a network-only check.")
-        infer = {"v4": predict_v4, "v4.1": predict_v41, "v4.2": predict_v42}[pipeline]
+        infer = {"v4": predict_v4, "v4.1": predict_v41, "v4.2": predict_v42, "v4.3": predict_v43}[pipeline]
         res = infer(model, lcs, device=args.device, n_boot=args.n_boot)
     else:
         res = predict(model, lcs, device=args.device, do_refine=not args.no_refine, n_boot=args.n_boot)

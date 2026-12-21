@@ -1,0 +1,2862 @@
+{
+  "config": {
+    "gpu": "NVIDIA GeForce RTX 5070 Ti",
+    "runtime": 12090,
+    "driver": 13040,
+    "torch": "2.11.0+cu128",
+    "cupy": "14.3.0",
+    "cuperiod": "1.4.0",
+    "cufinufft": "2.5.1",
+    "numpy": "2.5.5",
+    "weights": "29a11ccadf686be84136228a755c77e2872acabe0ecd36d800a4f6e7e52074e4",
+    "settings": {
+      "GLS": {
+        "device": "auto",
+        "precision": "auto",
+        "minimum_frequency": null,
+        "maximum_frequency": null,
+        "nyquist_factor": 5,
+        "samples_per_peak": 5,
+        "fit_mean": true,
+        "mb_model": "offsets",
+        "mb_nterms_base": 1,
+        "mb_nterms_band": 1,
+        "mb_reg_base": null,
+        "mb_reg_band": 1e-06,
+        "mb_regularize_by_trace": true,
+        "mb_fap_bootstrap": 0,
+        "mb_fap_seed": 0,
+        "n_peaks": 10,
+        "peak_separation_rayleigh": 3.0,
+        "fap_method": "baluev",
+        "min_detections": 10,
+        "backend": "auto",
+        "nufft_eps": 1e-09,
+        "direct_freq_batch": 4096,
+        "downsample_points": 2000
+      },
+      "MHAOV": {
+        "device": "auto",
+        "precision": "auto",
+        "minimum_frequency": null,
+        "maximum_frequency": null,
+        "nyquist_factor": 5,
+        "samples_per_peak": 5,
+        "n_harmonics": 3,
+        "n_peaks": 10,
+        "peak_separation_rayleigh": 3.0,
+        "min_detections": 20,
+        "backend": "auto",
+        "batch_periods": 0,
+        "downsample_points": 2000
+      },
+      "PDM": {
+        "device": "auto",
+        "precision": "auto",
+        "minimum_frequency": null,
+        "maximum_frequency": null,
+        "nyquist_factor": 5,
+        "samples_per_peak": 5,
+        "n_bins": 10,
+        "n_covers": 3,
+        "n_peaks": 10,
+        "peak_separation_rayleigh": 3.0,
+        "min_detections": 20,
+        "backend": "auto",
+        "batch_periods": 2048,
+        "downsample_points": 2000
+      },
+      "CE": {
+        "device": "auto",
+        "precision": "auto",
+        "minimum_frequency": null,
+        "maximum_frequency": null,
+        "nyquist_factor": 5,
+        "samples_per_peak": 5,
+        "n_phase_bins": 10,
+        "n_mag_bins": 10,
+        "n_peaks": 10,
+        "peak_separation_rayleigh": 3.0,
+        "min_detections": 20,
+        "backend": "auto",
+        "batch_periods": 1024,
+        "downsample_points": 2000
+      }
+    },
+    "backends": {
+      "GLS": "cufinufft",
+      "MHAOV": "cupy",
+      "PDM": "cupy",
+      "CE": "cupy"
+    },
+    "n_boot": 30,
+    "batch_size": 64,
+    "threads": {
+      "OMP_NUM_THREADS": "1",
+      "MKL_NUM_THREADS": "1",
+      "OPENBLAS_NUM_THREADS": "1",
+      "NUMBA_NUM_THREADS": "4"
+    }
+  },
+  "classical": "runs/classical_v42",
+  "summary": {
+    "ZTF": {
+      "n": 1155,
+      "exact": {
+        "v43": 870,
+        "v42": 870,
+        "GLS": 680,
+        "MHAOV": 643,
+        "PDM": 697,
+        "CE": 694
+      },
+      "harmonic": {
+        "v43": 920,
+        "v42": 920,
+        "GLS": 887,
+        "MHAOV": 881,
+        "PDM": 877,
+        "CE": 882
+      },
+      "ms": {
+        "v43": 23.37288099567137,
+        "v42": 41.2292176623382,
+        "GLS": 47.73013238094617,
+        "MHAOV": 1946.0471947186224,
+        "PDM": 307.21324562771144,
+        "CE": 222.33157696970147
+      },
+      "gained": 0,
+      "lost": 0,
+      "prior_changes": 0,
+      "archived_gained": 0,
+      "archived_lost": 0,
+      "repeat_hits": {
+        "v42": 870,
+        "v43": 870
+      },
+      "detected_hits": {
+        "v42": 864,
+        "v43": 864
+      },
+      "mira": {
+        "n": 106,
+        "v42": 17,
+        "v43": 17,
+        "lost": 0
+      },
+      "repeat_changes": {
+        "v42": 0,
+        "v43": 0
+      },
+      "view_changes": 1,
+      "detection_changes": 0,
+      "secondary_count_changes": 0,
+      "order_changes": 0,
+      "period_delta_gt_1pct": 0,
+      "relative_error_change_quantiles": {
+        "0.5": 5.404812153386729e-10,
+        "0.95": 0.0033060804425335765,
+        "0.99": 0.05048838016177996,
+        "1.0": 0.5133778928637054
+      }
+    },
+    "ASAS-SN": {
+      "n": 126,
+      "exact": {
+        "v43": 98,
+        "v42": 98,
+        "GLS": 76,
+        "MHAOV": 82,
+        "PDM": 90,
+        "CE": 86
+      },
+      "harmonic": {
+        "v43": 111,
+        "v42": 111,
+        "GLS": 98,
+        "MHAOV": 103,
+        "PDM": 104,
+        "CE": 101
+      },
+      "ms": {
+        "v43": 22.326104761911356,
+        "v42": 32.44214206349156,
+        "GLS": 56.640142857156484,
+        "MHAOV": 912.4597261904656,
+        "PDM": 136.8160682539433,
+        "CE": 102.79943571426955
+      },
+      "gained": 0,
+      "lost": 0,
+      "prior_changes": 0,
+      "archived_gained": 0,
+      "archived_lost": 0,
+      "repeat_hits": {
+        "v42": 98,
+        "v43": 98
+      },
+      "detected_hits": {
+        "v42": 98,
+        "v43": 98
+      },
+      "mira": {
+        "n": 0,
+        "v42": 0,
+        "v43": 0,
+        "lost": 0
+      },
+      "repeat_changes": {
+        "v42": 0,
+        "v43": 0
+      },
+      "view_changes": 0,
+      "detection_changes": 0,
+      "secondary_count_changes": 0,
+      "order_changes": 0,
+      "period_delta_gt_1pct": 0,
+      "relative_error_change_quantiles": {
+        "0.5": 2.4945601140302642e-12,
+        "0.95": 0.0002149201653127153,
+        "0.99": 0.005560267168072841,
+        "1.0": 0.00886213973070793
+      }
+    },
+    "Stripe 82": {
+      "n": 100,
+      "exact": {
+        "v43": 95,
+        "v42": 95,
+        "GLS": 66,
+        "MHAOV": 92,
+        "PDM": 92,
+        "CE": 80
+      },
+      "harmonic": {
+        "v43": 96,
+        "v42": 96,
+        "GLS": 66,
+        "MHAOV": 93,
+        "PDM": 93,
+        "CE": 83
+      },
+      "ms": {
+        "v43": 15.444089000002348,
+        "v42": 18.30433249999259,
+        "GLS": 28.122679999978573,
+        "MHAOV": 178.74375700001565,
+        "PDM": 126.06456800001526,
+        "CE": 98.41629499997453
+      },
+      "gained": 0,
+      "lost": 0,
+      "prior_changes": 0,
+      "archived_gained": 0,
+      "archived_lost": 0,
+      "repeat_hits": {
+        "v42": 95,
+        "v43": 95
+      },
+      "detected_hits": {
+        "v42": 95,
+        "v43": 95
+      },
+      "mira": {
+        "n": 0,
+        "v42": 0,
+        "v43": 0,
+        "lost": 0
+      },
+      "repeat_changes": {
+        "v42": 0,
+        "v43": 0
+      },
+      "view_changes": 0,
+      "detection_changes": 0,
+      "secondary_count_changes": 0,
+      "order_changes": 0,
+      "period_delta_gt_1pct": 0,
+      "relative_error_change_quantiles": {
+        "0.5": 0.0,
+        "0.95": 9.985433813142207e-10,
+        "0.99": 1.0535909479306188e-08,
+        "1.0": 5.529410304072613e-07
+      }
+    },
+    "OGLE": {
+      "n": 1200,
+      "exact": {
+        "v43": 1106,
+        "v42": 1106,
+        "GLS": 811,
+        "MHAOV": 847,
+        "PDM": 858,
+        "CE": 811
+      },
+      "harmonic": {
+        "v43": 1167,
+        "v42": 1167,
+        "GLS": 1100,
+        "MHAOV": 1108,
+        "PDM": 1113,
+        "CE": 1072
+      },
+      "ms": {
+        "v43": 21.06654429166687,
+        "v42": 31.16688808333265,
+        "GLS": 83.7326330000019,
+        "MHAOV": 1275.7358550000065,
+        "PDM": 242.7601695833353,
+        "CE": 198.9475444999971
+      },
+      "gained": 0,
+      "lost": 0,
+      "prior_changes": 0,
+      "archived_gained": 0,
+      "archived_lost": 0,
+      "repeat_hits": {
+        "v42": 1106,
+        "v43": 1106
+      },
+      "detected_hits": {
+        "v42": 1100,
+        "v43": 1100
+      },
+      "mira": {
+        "n": 100,
+        "v42": 87,
+        "v43": 87,
+        "lost": 0
+      },
+      "repeat_changes": {
+        "v42": 0,
+        "v43": 0
+      },
+      "view_changes": 0,
+      "detection_changes": 0,
+      "secondary_count_changes": 0,
+      "order_changes": 0,
+      "period_delta_gt_1pct": 0,
+      "relative_error_change_quantiles": {
+        "0.5": 1.596889287469594e-12,
+        "0.95": 6.171678002145902e-05,
+        "0.99": 0.002950718860247085,
+        "1.0": 0.014655637862408644
+      }
+    },
+    "Gaia": {
+      "n": 1100,
+      "exact": {
+        "v43": 822,
+        "v42": 821,
+        "GLS": 725,
+        "MHAOV": 669,
+        "PDM": 721,
+        "CE": 635
+      },
+      "harmonic": {
+        "v43": 839,
+        "v42": 838,
+        "GLS": 802,
+        "MHAOV": 817,
+        "PDM": 807,
+        "CE": 716
+      },
+      "ms": {
+        "v43": 8.673026000000887,
+        "v42": 10.978039545453527,
+        "GLS": 12.836586909085616,
+        "MHAOV": 108.06735745454799,
+        "PDM": 68.32288245454616,
+        "CE": 49.54283354545747
+      },
+      "gained": 1,
+      "lost": 0,
+      "prior_changes": 1,
+      "archived_gained": 0,
+      "archived_lost": 0,
+      "repeat_hits": {
+        "v42": 822,
+        "v43": 822
+      },
+      "detected_hits": {
+        "v42": 773,
+        "v43": 773
+      },
+      "mira": {
+        "n": 100,
+        "v42": 35,
+        "v43": 35,
+        "lost": 0
+      },
+      "repeat_changes": {
+        "v42": 1,
+        "v43": 0
+      },
+      "view_changes": 0,
+      "detection_changes": 0,
+      "secondary_count_changes": 0,
+      "order_changes": 1,
+      "period_delta_gt_1pct": 2,
+      "relative_error_change_quantiles": {
+        "0.5": 4.199751657552042e-12,
+        "0.95": 0.045570636661500304,
+        "0.99": 0.27998607288483396,
+        "1.0": 1.178309371258841
+      }
+    },
+    "TESS": {
+      "n": 458,
+      "exact": {
+        "v43": 329,
+        "v42": 329,
+        "GLS": 186,
+        "MHAOV": 211,
+        "PDM": 232,
+        "CE": 210
+      },
+      "harmonic": {
+        "v43": 362,
+        "v42": 362,
+        "GLS": 328,
+        "MHAOV": 320,
+        "PDM": 337,
+        "CE": 325
+      },
+      "ms": {
+        "v43": 23.372583733622395,
+        "v42": 49.61304737991478,
+        "GLS": 15.10498624453034,
+        "MHAOV": 360.28796746725135,
+        "PDM": 33.00619563321073,
+        "CE": 24.07466353712474
+      },
+      "gained": 0,
+      "lost": 0,
+      "prior_changes": 0,
+      "archived_gained": 0,
+      "archived_lost": 0,
+      "repeat_hits": {
+        "v42": 329,
+        "v43": 329
+      },
+      "detected_hits": {
+        "v42": 318,
+        "v43": 318
+      },
+      "mira": {
+        "n": 0,
+        "v42": 0,
+        "v43": 0,
+        "lost": 0
+      },
+      "repeat_changes": {
+        "v42": 0,
+        "v43": 0
+      },
+      "view_changes": 0,
+      "detection_changes": 0,
+      "secondary_count_changes": 0,
+      "order_changes": 2,
+      "period_delta_gt_1pct": 0,
+      "relative_error_change_quantiles": {
+        "0.5": 2.6004985276273374e-08,
+        "0.95": 0.005209102693734632,
+        "0.99": 0.018020451059283647,
+        "1.0": 0.22547644984500947
+      }
+    },
+    "Rubin LSSTCam": {
+      "n": 140,
+      "exact": {
+        "v43": 67,
+        "v42": 67,
+        "GLS": 25,
+        "MHAOV": 32,
+        "PDM": 29,
+        "CE": 15
+      },
+      "harmonic": {
+        "v43": 76,
+        "v42": 76,
+        "GLS": 52,
+        "MHAOV": 60,
+        "PDM": 56,
+        "CE": 43
+      },
+      "ms": {
+        "v43": 12.972648928579082,
+        "v42": 24.129006785714026,
+        "GLS": 9.521666428570695,
+        "MHAOV": 39.95088285712102,
+        "PDM": 12.625221428567915,
+        "CE": 9.895273571425735
+      },
+      "gained": 0,
+      "lost": 0,
+      "prior_changes": 0,
+      "archived_gained": 0,
+      "archived_lost": 0,
+      "repeat_hits": {
+        "v42": 67,
+        "v43": 67
+      },
+      "detected_hits": {
+        "v42": 65,
+        "v43": 65
+      },
+      "mira": {
+        "n": 0,
+        "v42": 0,
+        "v43": 0,
+        "lost": 0
+      },
+      "repeat_changes": {
+        "v42": 0,
+        "v43": 0
+      },
+      "view_changes": 0,
+      "detection_changes": 0,
+      "secondary_count_changes": 0,
+      "order_changes": 0,
+      "period_delta_gt_1pct": 0,
+      "relative_error_change_quantiles": {
+        "0.5": 1.822764161829582e-12,
+        "0.95": 0.00011402044333398828,
+        "0.99": 0.03840151025933714,
+        "1.0": 0.15959980586502653
+      }
+    },
+    "Pooled": {
+      "n": 4279,
+      "exact": {
+        "v43": 3387,
+        "v42": 3386,
+        "GLS": 2569,
+        "MHAOV": 2576,
+        "PDM": 2719,
+        "CE": 2531
+      },
+      "harmonic": {
+        "v43": 3571,
+        "v42": 3570,
+        "GLS": 3333,
+        "MHAOV": 3382,
+        "PDM": 3387,
+        "CE": 3222
+      },
+      "ms": {
+        "v43": 18.390785604113777,
+        "v42": 30.174067632624165,
+        "GLS": 43.91861441925302,
+        "MHAOV": 981.7459553634068,
+        "PDM": 179.48780623977996,
+        "CE": 136.76864554802594
+      },
+      "gained": 1,
+      "lost": 0,
+      "prior_changes": 1,
+      "archived_gained": 0,
+      "archived_lost": 0,
+      "repeat_hits": {
+        "v42": 3387,
+        "v43": 3387
+      },
+      "detected_hits": {
+        "v42": 3313,
+        "v43": 3313
+      },
+      "mira": {
+        "n": 306,
+        "v42": 139,
+        "v43": 139,
+        "lost": 0
+      },
+      "repeat_changes": {
+        "v42": 1,
+        "v43": 0
+      },
+      "view_changes": 1,
+      "detection_changes": 0,
+      "secondary_count_changes": 0,
+      "order_changes": 3,
+      "period_delta_gt_1pct": 2,
+      "relative_error_change_quantiles": {
+        "0.5": 1.4941381465405357e-11,
+        "0.95": 0.0027852478098218223,
+        "0.99": 0.13166884671364953,
+        "1.0": 1.178309371258841
+      }
+    }
+  },
+  "runs": {
+    "ztf": {
+      "seconds": {
+        "v42": [
+          43.03721779999978,
+          52.202275000001464
+        ],
+        "v43": [
+          26.49743800000033,
+          27.493917100000544
+        ]
+      },
+      "short": {
+        "indices": [
+          4,
+          33,
+          458,
+          527,
+          556,
+          1026,
+          1087,
+          1116
+        ],
+        "ms": {
+          "v42": [
+            113.07696250014487,
+            106.51466249987607,
+            145.31271250007194
+          ],
+          "v43": [
+            46.509674999924755,
+            45.77775000007023,
+            73.57468750001317
+          ],
+          "GLS": [
+            82.52496249997421,
+            75.69897500002298,
+            91.13314999990507
+          ],
+          "MHAOV": [
+            2285.480737500393,
+            2577.995699999974,
+            2804.1148375000375
+          ],
+          "PDM": [
+            386.8506249998518,
+            451.078687500285,
+            450.4234000000906
+          ],
+          "CE": [
+            300.0401750007313,
+            360.1420374995996,
+            352.7584000000843
+          ],
+          "v42_one": [
+            225.73304999968968,
+            193.61758749982982,
+            275.7654875001663
+          ],
+          "v43_one": [
+            100.5080125000859,
+            103.62238749962671,
+            70.75940000027003
+          ]
+        },
+        "matches": {
+          "v42": [
+            [
+              true,
+              false,
+              true,
+              true,
+              true,
+              true,
+              false,
+              false
+            ],
+            [
+              true,
+              false,
+              true,
+              true,
+              true,
+              true,
+              false,
+              false
+            ],
+            [
+              true,
+              false,
+              true,
+              true,
+              true,
+              true,
+              false,
+              false
+            ]
+          ],
+          "v43": [
+            [
+              true,
+              false,
+              true,
+              true,
+              true,
+              true,
+              false,
+              false
+            ],
+            [
+              true,
+              false,
+              true,
+              true,
+              true,
+              true,
+              false,
+              false
+            ],
+            [
+              true,
+              false,
+              true,
+              true,
+              true,
+              true,
+              false,
+              false
+            ]
+          ],
+          "GLS": [
+            [
+              true,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ],
+            [
+              true,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ],
+            [
+              true,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ]
+          ],
+          "MHAOV": [
+            [
+              true,
+              false,
+              true,
+              true,
+              false,
+              false,
+              false,
+              false
+            ],
+            [
+              true,
+              false,
+              true,
+              true,
+              false,
+              false,
+              false,
+              false
+            ],
+            [
+              true,
+              false,
+              true,
+              true,
+              false,
+              false,
+              false,
+              false
+            ]
+          ],
+          "PDM": [
+            [
+              true,
+              false,
+              true,
+              true,
+              false,
+              false,
+              false,
+              false
+            ],
+            [
+              true,
+              false,
+              true,
+              true,
+              false,
+              false,
+              false,
+              false
+            ],
+            [
+              true,
+              false,
+              true,
+              true,
+              false,
+              false,
+              false,
+              false
+            ]
+          ],
+          "CE": [
+            [
+              true,
+              false,
+              true,
+              false,
+              false,
+              false,
+              false,
+              false
+            ],
+            [
+              true,
+              false,
+              true,
+              false,
+              false,
+              false,
+              false,
+              false
+            ],
+            [
+              true,
+              false,
+              true,
+              false,
+              false,
+              false,
+              false,
+              false
+            ]
+          ],
+          "v42_one": [
+            [
+              true,
+              false,
+              true,
+              true,
+              true,
+              true,
+              false,
+              false
+            ],
+            [
+              true,
+              false,
+              true,
+              true,
+              true,
+              true,
+              false,
+              false
+            ],
+            [
+              true,
+              false,
+              true,
+              true,
+              true,
+              true,
+              false,
+              false
+            ]
+          ],
+          "v43_one": [
+            [
+              true,
+              false,
+              true,
+              true,
+              true,
+              true,
+              false,
+              false
+            ],
+            [
+              true,
+              false,
+              true,
+              true,
+              true,
+              true,
+              false,
+              false
+            ],
+            [
+              true,
+              false,
+              true,
+              true,
+              true,
+              true,
+              false,
+              false
+            ]
+          ]
+        }
+      }
+    },
+    "asassn": {
+      "seconds": {
+        "v42": [
+          3.934672599998521,
+          4.240747200001351
+        ],
+        "v43": [
+          2.8042187000010017,
+          2.8219597000006615
+        ]
+      },
+      "short": {
+        "indices": [
+          1,
+          15,
+          16,
+          23,
+          34,
+          46,
+          106,
+          111
+        ],
+        "ms": {
+          "v42": [
+            106.86663750016123,
+            102.05184999995254,
+            108.3211999998639
+          ],
+          "v43": [
+            45.63099999995757,
+            63.35652500001743,
+            30.80780000004779
+          ],
+          "GLS": [
+            118.37713749991963,
+            100.4356875000667,
+            93.32204999918758
+          ],
+          "MHAOV": [
+            1376.3214625000728,
+            1058.0225124995195,
+            1182.7175625001018
+          ],
+          "PDM": [
+            163.11210000003484,
+            149.30512499950055,
+            179.19748750023246
+          ],
+          "CE": [
+            135.77121249977608,
+            124.5838874999663,
+            135.85412500015082
+          ],
+          "v42_one": [
+            174.2937124997752,
+            185.59787499998492,
+            191.961950000632
+          ],
+          "v43_one": [
+            107.57452500001818,
+            62.811762500587065,
+            87.85741249994317
+          ]
+        },
+        "matches": {
+          "v42": [
+            [
+              true,
+              true,
+              false,
+              true,
+              true,
+              true,
+              false,
+              true
+            ],
+            [
+              true,
+              true,
+              false,
+              true,
+              true,
+              true,
+              false,
+              true
+            ],
+            [
+              true,
+              true,
+              false,
+              true,
+              true,
+              true,
+              false,
+              true
+            ]
+          ],
+          "v43": [
+            [
+              true,
+              true,
+              false,
+              true,
+              true,
+              true,
+              false,
+              true
+            ],
+            [
+              true,
+              true,
+              false,
+              true,
+              true,
+              true,
+              false,
+              true
+            ],
+            [
+              true,
+              true,
+              false,
+              true,
+              true,
+              true,
+              false,
+              true
+            ]
+          ],
+          "GLS": [
+            [
+              true,
+              true,
+              true,
+              false,
+              false,
+              true,
+              false,
+              true
+            ],
+            [
+              true,
+              true,
+              true,
+              false,
+              false,
+              true,
+              false,
+              true
+            ],
+            [
+              true,
+              true,
+              true,
+              false,
+              false,
+              true,
+              false,
+              true
+            ]
+          ],
+          "MHAOV": [
+            [
+              true,
+              true,
+              true,
+              true,
+              true,
+              false,
+              false,
+              true
+            ],
+            [
+              true,
+              true,
+              true,
+              true,
+              true,
+              false,
+              false,
+              true
+            ],
+            [
+              true,
+              true,
+              true,
+              true,
+              true,
+              false,
+              false,
+              true
+            ]
+          ],
+          "PDM": [
+            [
+              true,
+              true,
+              true,
+              false,
+              true,
+              true,
+              false,
+              true
+            ],
+            [
+              true,
+              true,
+              true,
+              false,
+              true,
+              true,
+              false,
+              true
+            ],
+            [
+              true,
+              true,
+              true,
+              false,
+              true,
+              true,
+              false,
+              true
+            ]
+          ],
+          "CE": [
+            [
+              true,
+              true,
+              true,
+              false,
+              true,
+              true,
+              false,
+              true
+            ],
+            [
+              true,
+              true,
+              true,
+              false,
+              true,
+              true,
+              false,
+              true
+            ],
+            [
+              true,
+              true,
+              true,
+              false,
+              true,
+              true,
+              false,
+              true
+            ]
+          ],
+          "v42_one": [
+            [
+              true,
+              true,
+              false,
+              true,
+              true,
+              true,
+              false,
+              true
+            ],
+            [
+              true,
+              true,
+              false,
+              true,
+              true,
+              true,
+              false,
+              true
+            ],
+            [
+              true,
+              true,
+              false,
+              true,
+              true,
+              true,
+              false,
+              true
+            ]
+          ],
+          "v43_one": [
+            [
+              true,
+              true,
+              false,
+              true,
+              true,
+              true,
+              false,
+              true
+            ],
+            [
+              true,
+              true,
+              false,
+              true,
+              true,
+              true,
+              false,
+              true
+            ],
+            [
+              true,
+              true,
+              false,
+              true,
+              true,
+              true,
+              false,
+              true
+            ]
+          ]
+        }
+      }
+    },
+    "s82": {
+      "seconds": {
+        "v42": [
+          1.8262359000000288,
+          1.8346305999984907
+        ],
+        "v43": [
+          1.4990957000009075,
+          1.5897220999995625
+        ]
+      },
+      "short": {
+        "indices": [
+          7,
+          17,
+          33,
+          36,
+          40,
+          60,
+          62,
+          76
+        ],
+        "ms": {
+          "v42": [
+            34.01068750008562,
+            44.61952499991639,
+            97.12197500016373
+          ],
+          "v43": [
+            17.8352249999989,
+            25.88198750004267,
+            37.88635000000795
+          ],
+          "GLS": [
+            65.7602874996428,
+            73.48458749970632,
+            123.4745000001567
+          ],
+          "MHAOV": [
+            372.3281999998562,
+            380.0023125002099,
+            356.09343750002154
+          ],
+          "PDM": [
+            219.71740000003592,
+            286.8193124998015,
+            246.4235000006738
+          ],
+          "CE": [
+            206.3380749998487,
+            240.42014999963612,
+            223.93317499995646
+          ],
+          "v42_one": [
+            123.5188250000192,
+            222.14533750025112,
+            188.8610124999559
+          ],
+          "v43_one": [
+            74.78400000013607,
+            183.48118749986497,
+            72.087700000111
+          ]
+        },
+        "matches": {
+          "v42": [
+            [
+              true,
+              true,
+              true,
+              true,
+              true,
+              false,
+              true,
+              true
+            ],
+            [
+              true,
+              true,
+              true,
+              true,
+              true,
+              false,
+              true,
+              true
+            ],
+            [
+              true,
+              true,
+              true,
+              true,
+              true,
+              false,
+              true,
+              true
+            ]
+          ],
+          "v43": [
+            [
+              true,
+              true,
+              true,
+              true,
+              true,
+              false,
+              true,
+              true
+            ],
+            [
+              true,
+              true,
+              true,
+              true,
+              true,
+              false,
+              true,
+              true
+            ],
+            [
+              true,
+              true,
+              true,
+              true,
+              true,
+              false,
+              true,
+              true
+            ]
+          ],
+          "GLS": [
+            [
+              true,
+              true,
+              false,
+              true,
+              true,
+              true,
+              false,
+              false
+            ],
+            [
+              true,
+              true,
+              false,
+              true,
+              true,
+              true,
+              false,
+              false
+            ],
+            [
+              true,
+              true,
+              false,
+              true,
+              true,
+              true,
+              false,
+              false
+            ]
+          ],
+          "MHAOV": [
+            [
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true
+            ],
+            [
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true
+            ],
+            [
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true
+            ]
+          ],
+          "PDM": [
+            [
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true
+            ],
+            [
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true
+            ],
+            [
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true
+            ]
+          ],
+          "CE": [
+            [
+              true,
+              true,
+              false,
+              true,
+              true,
+              false,
+              true,
+              true
+            ],
+            [
+              true,
+              true,
+              false,
+              true,
+              true,
+              false,
+              true,
+              true
+            ],
+            [
+              true,
+              true,
+              false,
+              true,
+              true,
+              false,
+              true,
+              true
+            ]
+          ],
+          "v42_one": [
+            [
+              true,
+              true,
+              true,
+              true,
+              true,
+              false,
+              true,
+              true
+            ],
+            [
+              true,
+              true,
+              true,
+              true,
+              true,
+              false,
+              true,
+              true
+            ],
+            [
+              true,
+              true,
+              true,
+              true,
+              true,
+              false,
+              true,
+              true
+            ]
+          ],
+          "v43_one": [
+            [
+              true,
+              true,
+              true,
+              true,
+              true,
+              false,
+              true,
+              true
+            ],
+            [
+              true,
+              true,
+              true,
+              true,
+              true,
+              false,
+              true,
+              true
+            ],
+            [
+              true,
+              true,
+              true,
+              true,
+              true,
+              false,
+              true,
+              true
+            ]
+          ]
+        }
+      }
+    },
+    "ogle": {
+      "seconds": {
+        "v42": [
+          36.94897299999866,
+          37.8515583999997
+        ],
+        "v43": [
+          25.724731500000416,
+          24.834974800000055
+        ]
+      },
+      "short": {
+        "indices": [
+          56,
+          189,
+          430,
+          480,
+          579,
+          651,
+          693,
+          871
+        ],
+        "ms": {
+          "v42": [
+            50.54001250005058,
+            49.517412499881175,
+            44.02241249999861
+          ],
+          "v43": [
+            32.94527499997457,
+            24.023175000138508,
+            17.05756249998558
+          ],
+          "GLS": [
+            106.64455000028283,
+            90.68462499999441,
+            64.93772499970873
+          ],
+          "MHAOV": [
+            848.9251249998233,
+            764.653337499567,
+            904.5917749999717
+          ],
+          "PDM": [
+            229.58919999996397,
+            204.5051625002543,
+            232.5658375002604
+          ],
+          "CE": [
+            183.0492875001255,
+            166.18463749978218,
+            176.76704999985304
+          ],
+          "v42_one": [
+            152.98742499999207,
+            133.62388750056198,
+            113.67259999974522
+          ],
+          "v43_one": [
+            77.25245000028735,
+            63.71730000068965,
+            43.80318749986145
+          ]
+        },
+        "matches": {
+          "v42": [
+            [
+              true,
+              true,
+              true,
+              false,
+              true,
+              true,
+              true,
+              true
+            ],
+            [
+              true,
+              true,
+              true,
+              false,
+              true,
+              true,
+              true,
+              true
+            ],
+            [
+              true,
+              true,
+              true,
+              false,
+              true,
+              true,
+              true,
+              true
+            ]
+          ],
+          "v43": [
+            [
+              true,
+              true,
+              true,
+              false,
+              true,
+              true,
+              true,
+              true
+            ],
+            [
+              true,
+              true,
+              true,
+              false,
+              true,
+              true,
+              true,
+              true
+            ],
+            [
+              true,
+              true,
+              true,
+              false,
+              true,
+              true,
+              true,
+              true
+            ]
+          ],
+          "GLS": [
+            [
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              false
+            ],
+            [
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              false
+            ],
+            [
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              false
+            ]
+          ],
+          "MHAOV": [
+            [
+              true,
+              true,
+              true,
+              false,
+              true,
+              true,
+              false,
+              false
+            ],
+            [
+              true,
+              true,
+              true,
+              false,
+              true,
+              true,
+              false,
+              false
+            ],
+            [
+              true,
+              true,
+              true,
+              false,
+              true,
+              true,
+              false,
+              false
+            ]
+          ],
+          "PDM": [
+            [
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              false
+            ],
+            [
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              false
+            ],
+            [
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              false
+            ]
+          ],
+          "CE": [
+            [
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              false,
+              false
+            ],
+            [
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              false,
+              false
+            ],
+            [
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              false,
+              false
+            ]
+          ],
+          "v42_one": [
+            [
+              true,
+              true,
+              true,
+              false,
+              true,
+              true,
+              true,
+              true
+            ],
+            [
+              true,
+              true,
+              true,
+              false,
+              true,
+              true,
+              true,
+              true
+            ],
+            [
+              true,
+              true,
+              true,
+              false,
+              true,
+              true,
+              true,
+              true
+            ]
+          ],
+          "v43_one": [
+            [
+              true,
+              true,
+              true,
+              false,
+              true,
+              true,
+              true,
+              true
+            ],
+            [
+              true,
+              true,
+              true,
+              false,
+              true,
+              true,
+              true,
+              true
+            ],
+            [
+              true,
+              true,
+              true,
+              false,
+              true,
+              true,
+              true,
+              true
+            ]
+          ]
+        }
+      }
+    },
+    "gaia": {
+      "seconds": {
+        "v42": [
+          12.565370299998904,
+          11.58631669999886
+        ],
+        "v43": [
+          9.454309000000649,
+          9.626348200001303
+        ]
+      },
+      "short": {
+        "indices": [
+          49,
+          198,
+          209,
+          300,
+          316,
+          498,
+          840,
+          965
+        ],
+        "ms": {
+          "v42": [
+            48.59751250000954,
+            69.48505000013938,
+            108.50956249987576
+          ],
+          "v43": [
+            51.875787499966464,
+            41.703337500166526,
+            37.654337500043766
+          ],
+          "GLS": [
+            50.633325000035256,
+            44.19912499974998,
+            50.86321250018955
+          ],
+          "MHAOV": [
+            280.0362249997761,
+            323.1930875001581,
+            256.2444874997709
+          ],
+          "PDM": [
+            147.33370000044488,
+            140.87408749992392,
+            111.83848749988101
+          ],
+          "CE": [
+            106.48458750006284,
+            111.59273750035936,
+            96.83272500001294
+          ],
+          "v42_one": [
+            156.40602500002387,
+            199.75022499988881,
+            223.0489124997348
+          ],
+          "v43_one": [
+            161.55441249998148,
+            99.70521249988451,
+            100.60637500009761
+          ]
+        },
+        "matches": {
+          "v42": [
+            [
+              true,
+              true,
+              true,
+              false,
+              true,
+              true,
+              false,
+              true
+            ],
+            [
+              true,
+              true,
+              true,
+              false,
+              true,
+              true,
+              false,
+              true
+            ],
+            [
+              true,
+              true,
+              true,
+              false,
+              true,
+              true,
+              false,
+              true
+            ]
+          ],
+          "v43": [
+            [
+              true,
+              true,
+              true,
+              false,
+              true,
+              true,
+              false,
+              true
+            ],
+            [
+              true,
+              true,
+              true,
+              false,
+              true,
+              true,
+              false,
+              true
+            ],
+            [
+              true,
+              true,
+              true,
+              false,
+              true,
+              true,
+              false,
+              true
+            ]
+          ],
+          "GLS": [
+            [
+              true,
+              true,
+              true,
+              false,
+              true,
+              true,
+              false,
+              true
+            ],
+            [
+              true,
+              true,
+              true,
+              false,
+              true,
+              true,
+              false,
+              true
+            ],
+            [
+              true,
+              true,
+              true,
+              false,
+              true,
+              true,
+              false,
+              true
+            ]
+          ],
+          "MHAOV": [
+            [
+              true,
+              true,
+              true,
+              true,
+              false,
+              false,
+              false,
+              true
+            ],
+            [
+              true,
+              true,
+              true,
+              true,
+              false,
+              false,
+              false,
+              true
+            ],
+            [
+              true,
+              true,
+              true,
+              true,
+              false,
+              false,
+              false,
+              true
+            ]
+          ],
+          "PDM": [
+            [
+              true,
+              true,
+              true,
+              false,
+              true,
+              true,
+              false,
+              true
+            ],
+            [
+              true,
+              true,
+              true,
+              false,
+              true,
+              true,
+              false,
+              true
+            ],
+            [
+              true,
+              true,
+              true,
+              false,
+              true,
+              true,
+              false,
+              true
+            ]
+          ],
+          "CE": [
+            [
+              true,
+              true,
+              true,
+              true,
+              false,
+              true,
+              false,
+              true
+            ],
+            [
+              true,
+              true,
+              true,
+              true,
+              false,
+              true,
+              false,
+              true
+            ],
+            [
+              true,
+              true,
+              true,
+              true,
+              false,
+              true,
+              false,
+              true
+            ]
+          ],
+          "v42_one": [
+            [
+              true,
+              true,
+              true,
+              false,
+              true,
+              true,
+              false,
+              true
+            ],
+            [
+              true,
+              true,
+              true,
+              false,
+              true,
+              true,
+              false,
+              true
+            ],
+            [
+              true,
+              true,
+              true,
+              false,
+              true,
+              true,
+              false,
+              true
+            ]
+          ],
+          "v43_one": [
+            [
+              true,
+              true,
+              true,
+              false,
+              true,
+              true,
+              false,
+              true
+            ],
+            [
+              true,
+              true,
+              true,
+              false,
+              true,
+              true,
+              false,
+              true
+            ],
+            [
+              true,
+              true,
+              true,
+              false,
+              true,
+              true,
+              false,
+              true
+            ]
+          ]
+        }
+      }
+    },
+    "tess": {
+      "seconds": {
+        "v42": [
+          22.299743700001272,
+          23.14580770000066
+        ],
+        "v43": [
+          8.067746899998383,
+          13.341539799999737
+        ]
+      },
+      "short": {
+        "indices": [
+          17,
+          122,
+          241,
+          256,
+          266,
+          327,
+          328,
+          347
+        ],
+        "ms": {
+          "v42": [
+            207.46471250004106,
+            212.8901500000211,
+            222.35280000018065
+          ],
+          "v43": [
+            47.67297500006862,
+            54.41857499999969,
+            79.20399999989058
+          ],
+          "GLS": [
+            18.670325000130106,
+            20.631925000316187,
+            25.105687499944906
+          ],
+          "MHAOV": [
+            497.4717874995349,
+            510.0034124996,
+            516.9828125003733
+          ],
+          "PDM": [
+            38.4570375003932,
+            40.3612125003292,
+            44.43339999920681
+          ],
+          "CE": [
+            30.13560000022153,
+            26.452662499877988,
+            41.285525000375856
+          ],
+          "v42_one": [
+            354.8012500000368,
+            360.4559875000177,
+            392.58426249921285
+          ],
+          "v43_one": [
+            136.17306249966532,
+            113.11607500010723,
+            173.11070000005202
+          ]
+        },
+        "matches": {
+          "v42": [
+            [
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true
+            ],
+            [
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true
+            ],
+            [
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true
+            ]
+          ],
+          "v43": [
+            [
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true
+            ],
+            [
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true
+            ],
+            [
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true
+            ]
+          ],
+          "GLS": [
+            [
+              true,
+              false,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true
+            ],
+            [
+              true,
+              false,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true
+            ],
+            [
+              true,
+              false,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true
+            ]
+          ],
+          "MHAOV": [
+            [
+              true,
+              true,
+              true,
+              true,
+              false,
+              true,
+              true,
+              true
+            ],
+            [
+              true,
+              true,
+              true,
+              true,
+              false,
+              true,
+              true,
+              true
+            ],
+            [
+              true,
+              true,
+              true,
+              true,
+              false,
+              true,
+              true,
+              true
+            ]
+          ],
+          "PDM": [
+            [
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true
+            ],
+            [
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true
+            ],
+            [
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true
+            ]
+          ],
+          "CE": [
+            [
+              true,
+              false,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true
+            ],
+            [
+              true,
+              false,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true
+            ],
+            [
+              true,
+              false,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true
+            ]
+          ],
+          "v42_one": [
+            [
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true
+            ],
+            [
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true
+            ],
+            [
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true
+            ]
+          ],
+          "v43_one": [
+            [
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true
+            ],
+            [
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true
+            ],
+            [
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true
+            ]
+          ]
+        }
+      }
+    },
+    "lsst": {
+      "seconds": {
+        "v42": [
+          2.9188704999996844,
+          3.837251400000241
+        ],
+        "v43": [
+          1.801924900000813,
+          1.8304168000013306
+        ]
+      },
+      "short": {
+        "indices": [
+          3,
+          8,
+          44,
+          84,
+          119,
+          120,
+          121,
+          130
+        ],
+        "ms": {
+          "v42": [
+            68.18306249988382,
+            48.761362500044925,
+            53.222499999947104
+          ],
+          "v43": [
+            34.797974999946746,
+            35.439525000128924,
+            33.390699999927165
+          ],
+          "GLS": [
+            18.429624999726002,
+            8.381362500131218,
+            11.552150000170514
+          ],
+          "MHAOV": [
+            53.95996250013013,
+            53.38276249995033,
+            51.972512499787626
+          ],
+          "PDM": [
+            18.832225000096514,
+            21.151887500309385,
+            13.46641250029279
+          ],
+          "CE": [
+            10.767037499590515,
+            10.194375000310174,
+            9.002899999813962
+          ],
+          "v42_one": [
+            209.01249999997162,
+            187.76667499992072,
+            209.27983749993473
+          ],
+          "v43_one": [
+            87.64526250024574,
+            98.0809500003943,
+            100.17314999981863
+          ]
+        },
+        "matches": {
+          "v42": [
+            [
+              true,
+              true,
+              true,
+              true,
+              false,
+              false,
+              true,
+              false
+            ],
+            [
+              true,
+              true,
+              true,
+              true,
+              false,
+              false,
+              true,
+              false
+            ],
+            [
+              true,
+              true,
+              true,
+              true,
+              false,
+              false,
+              true,
+              false
+            ]
+          ],
+          "v43": [
+            [
+              true,
+              true,
+              true,
+              true,
+              false,
+              false,
+              true,
+              false
+            ],
+            [
+              true,
+              true,
+              true,
+              true,
+              false,
+              false,
+              true,
+              false
+            ],
+            [
+              true,
+              true,
+              true,
+              true,
+              false,
+              false,
+              true,
+              false
+            ]
+          ],
+          "GLS": [
+            [
+              true,
+              true,
+              false,
+              true,
+              false,
+              false,
+              true,
+              false
+            ],
+            [
+              true,
+              true,
+              false,
+              true,
+              false,
+              false,
+              true,
+              false
+            ],
+            [
+              true,
+              true,
+              false,
+              true,
+              false,
+              false,
+              true,
+              false
+            ]
+          ],
+          "MHAOV": [
+            [
+              true,
+              false,
+              false,
+              true,
+              false,
+              false,
+              true,
+              false
+            ],
+            [
+              true,
+              false,
+              false,
+              true,
+              false,
+              false,
+              true,
+              false
+            ],
+            [
+              true,
+              false,
+              false,
+              true,
+              false,
+              false,
+              true,
+              false
+            ]
+          ],
+          "PDM": [
+            [
+              true,
+              true,
+              false,
+              false,
+              false,
+              false,
+              true,
+              false
+            ],
+            [
+              true,
+              true,
+              false,
+              false,
+              false,
+              false,
+              true,
+              false
+            ],
+            [
+              true,
+              true,
+              false,
+              false,
+              false,
+              false,
+              true,
+              false
+            ]
+          ],
+          "CE": [
+            [
+              false,
+              true,
+              false,
+              false,
+              false,
+              false,
+              true,
+              false
+            ],
+            [
+              false,
+              true,
+              false,
+              false,
+              false,
+              false,
+              true,
+              false
+            ],
+            [
+              false,
+              true,
+              false,
+              false,
+              false,
+              false,
+              true,
+              false
+            ]
+          ],
+          "v42_one": [
+            [
+              true,
+              true,
+              true,
+              true,
+              false,
+              false,
+              true,
+              false
+            ],
+            [
+              true,
+              true,
+              true,
+              true,
+              false,
+              false,
+              true,
+              false
+            ],
+            [
+              true,
+              true,
+              true,
+              true,
+              false,
+              false,
+              true,
+              false
+            ]
+          ],
+          "v43_one": [
+            [
+              true,
+              true,
+              true,
+              true,
+              false,
+              false,
+              true,
+              false
+            ],
+            [
+              true,
+              true,
+              true,
+              true,
+              false,
+              false,
+              true,
+              false
+            ],
+            [
+              true,
+              true,
+              true,
+              true,
+              false,
+              false,
+              true,
+              false
+            ]
+          ]
+        }
+      }
+    }
+  }
+}

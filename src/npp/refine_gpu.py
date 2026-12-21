@@ -78,6 +78,8 @@ def _assembly(P: int, device: str):
 class Problems:
     """Padded float64 tensors for a set of (light curve, mode) refinement problems."""
 
+    fused_order = None
+
     def __init__(self, preps, device="cuda", fast=False):
         self.device = device
         self.fast = fast
@@ -115,6 +117,7 @@ class Problems:
         s = Problems.__new__(Problems)
         s.device = self.device
         s.fast = self.fast
+        s.fused_order = self.fused_order
         for k in ("t", "y", "w", "band", "blk", "seg", "nb", "npts", "T", "onehot"):
             setattr(s, k, getattr(self, k)[idx])
         return s
@@ -221,16 +224,23 @@ def _chi2_from_sums(pr, sums, Hp, Hmax, wmult=None):
 
 def chi2_curve(pr, freqs, Hp, wmult=None):
     """chi^2 on per-problem frequency grids freqs (n, F) with per-problem harmonics Hp (n,)."""
+    if pr.fused_order:
+        from .moments_cuda import sums as fused_sums
+        data = fused_sums(pr, freqs, pr.fused_order, wmult)
+        return _chi2_from_sums(pr, data, Hp, pr.fused_order, wmult)
     Hmax = int(Hp.max())
     sums = _sums(pr, freqs, 2 * Hmax, Hmax, wmult)
     return _chi2_from_sums(pr, sums, Hp, Hmax, wmult)
 
 
-def choose_harmonics(pr, f):
+def choose_harmonics(pr, f, fused=False):
     """BIC choice of H per problem at frequency f (n,), mirroring infer.choose_harmonics."""
+    if fused:
+        from .moments_cuda import bic_terms
+        C, Kp, OK = bic_terms(pr, f, H_CHOICES)
+        return _bic_order(pr, C, Kp.to(_DT), OK)
     Hmax = max(H_CHOICES)
     sums = _sums(pr, f[:, None], 2 * Hmax, Hmax)
-    n = pr.npts.to(_DT)
     res_c, res_k, ok = [], [], []
     for h in H_CHOICES:
         c, k = _chi2_from_sums(pr, sums, torch.full_like(pr.npts, h), Hmax)
@@ -239,6 +249,11 @@ def choose_harmonics(pr, f):
         ok.append(~(((2 * h + 1) * MAX_BANDS > pr.npts // 2) & (h > 1)))
     C, Kp = torch.stack(res_c, 1), torch.stack(res_k, 1)
     OK = torch.cumprod(torch.stack(ok, 1).long(), 1).bool()  # the CPU loop stops at the 1st bad H
+    return _bic_order(pr, C, Kp, OK)
+
+
+def _bic_order(pr, C, Kp, OK):
+    n = pr.npts.to(_DT)
     last = OK.long().sum(1) - 1
     c_max = C.gather(1, last[:, None])[:, 0]
     k_max = Kp.gather(1, last[:, None])[:, 0]
@@ -290,7 +305,8 @@ def refine_problems(pr, f_c, Hp):
     s2 = torch.clamp(c0 / dof, min=1e-12)
     d2 = (cm + cp - 2 * c0[:, None]) / s2[:, None]
     num = (cm - cp) / s2[:, None]
-    j = torch.full((n,), int((js == 0).nonzero()[0, 0]), device=dev)
+    center = J // 2 if pr.fused_order else int((js == 0).nonzero()[0, 0])
+    j = torch.full((n,), center, device=dev)
     done = torch.zeros(n, dtype=torch.bool, device=dev)
     for _ in range(12):
         dj = d2.gather(1, j[:, None])[:, 0]
@@ -348,12 +364,13 @@ def _batches(sizes, limit, padded_limit):
 
 
 def refine_batch(preps, f_c, uncert=None, n_boot=30, seed=0, device="cuda", max_problems=128,
-                 fallback_sigma=None, fast=False, max_padded_points=None):
+                 fallback_sigma=None, fast=False, max_padded_points=None, fused=False):
     """Refine many modes. preps: list of PreparedLC (one per problem), f_c: (n,) start freqs.
     ``uncert``: boolean (n,) -- which problems also get bootstrap + jackknife sigmas.
     ``fallback_sigma``: (n,) -- if given, a problem whose minimum wanders more than 0.6/T from
     f_c keeps f_c with this sigma (as infer.predict does), before the resampling sigmas.
     ``fast``: use the fused CUDA solver on GPU with CuPy installed.
+    ``fused``: also fuse the Fourier sums and harmonic selection (v4.3).
     ``max_padded_points``: optional batch size times maximum curve length bound.
     Returns dict of numpy arrays: f, sigma_fisher, sigma_boot, sigma_jack, n_harm, chi2_red,
     wandered."""
@@ -370,13 +387,25 @@ def refine_batch(preps, f_c, uncert=None, n_boot=30, seed=0, device="cuda", max_
     for idx in _batches([p.t.size for p in preps], max_problems, max_padded_points):
         pr = Problems([preps[i] for i in idx], device, fast=fast)
         f0 = torch.as_tensor(np.asarray(f_c)[idx], device=device, dtype=_DT)
-        Hp_all = choose_harmonics(pr, f0)
+        use_fused = fused and fast and pr.t.is_cuda
+        Hp_all = choose_harmonics(pr, f0, use_fused)
+        if use_fused:
+            orders = Hp_all.cpu().numpy()
         # buckets of similar H: the cost of a batch scales with its largest H
         for lo, hi in ((1, 4), (6, 8), (12, 16)):
-            bsel = ((Hp_all >= lo) & (Hp_all <= hi)).nonzero()[:, 0]
-            if bsel.numel() == 0:
-                continue
-            bp, Hp, bi = pr.sub(bsel), Hp_all[bsel], idx[bsel.cpu().numpy()]
+            if use_fused:
+                rows = np.flatnonzero((orders >= lo) & (orders <= hi))
+                if not len(rows):
+                    continue
+                bi = idx[rows]
+                bsel = torch.as_tensor(rows, device=device)
+                bp, Hp = pr.sub(bsel), Hp_all[bsel]
+                bp.fused_order = hi
+            else:
+                bsel = ((Hp_all >= lo) & (Hp_all <= hi)).nonzero()[:, 0]
+                if bsel.numel() == 0:
+                    continue
+                bp, Hp, bi = pr.sub(bsel), Hp_all[bsel], idx[bsel.cpu().numpy()]
             fb, sig, chi2r = refine_problems(bp, f0[bsel], Hp)
             if fbs is not None:
                 wand = (fb - f0[bsel]).abs() * bp.T > 0.6

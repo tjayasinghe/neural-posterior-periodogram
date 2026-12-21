@@ -1,13 +1,13 @@
 # NPP: the Neural Posterior Periodogram
 
-**[NPP v4.2](V42.md) is the latest research version.** It uses the v4 weights
-and is the default for those weights in `src/eval_real.py`. See the
-[four-version benchmark and independent Mira validation](results/tables_v42.md).
+**[NPP v4.3](V43.md) is the latest release and the default for v4 weights**
+in `src/eval_real.py`. On an RTX 5070 Ti it ran 1.64× faster than v4.2 across
+seven surveys and matched the archived v4.2 recovery decisions on all 4,279
+stars. It recovered 3,387 periods within 1% of the catalogue value (79.15%).
 
-The [seven-survey GPU comparison](CLASSICAL_V42.md) measures period recovery
-and runtime for v4.2, GLS, MHAOV, PDM and conditional entropy on 4,279 stars.
-See the [full results](results/classical_v42.md) for per-survey timings,
-coverage and harmonic matches.
+The [six-method benchmark](results/benchmark_v43.md) compares v4.3, v4.2,
+GLS, MHAOV, PDM and conditional entropy. See the [figure](figures/benchmark_v43.png)
+and [timing records](results/benchmark_v43.json) for full surveys and small batches.
 
 A simulation-trained, candidate-relational neural periodogram for irregularly sampled,
 multi-band (≤3 filters) light curves. For each light curve it returns:
@@ -27,6 +27,8 @@ conditional entropy) run on the same frequency grids, most of all on eclipsing b
 - [REPORT.md](REPORT.md): results, four research rounds.
 - [NPP v4](V4.md) and the [paired seven-survey benchmark](results/tables_v4.md).
 - [NPP v4.1](V41.md) and the [v3, v4 and v4.1 comparison](results/tables_v41.md).
+- [NPP v4.2](V42.md), [independent Mira validation](results/tables_v42.md)
+  and [classical GPU comparison](CLASSICAL_V42.md).
 - [DESIGN.md](DESIGN.md): the method.
 - [literature_review.md](literature_review.md): prior art.
 
@@ -52,7 +54,7 @@ uv sync --extra gpu --extra baselines
 The light-curve data (`data/<survey>/*.parquet`, about 1 GB) and the training checkpoints
 (`runs/`) are not in git. Each `data/<survey>/README.md` says how its set was built.
 
-## Quick start with NPP v4.2
+## Quick start with NPP v4.3
 
 ```python
 import sys
@@ -61,12 +63,12 @@ import torch
 sys.path.insert(0, "src")
 from npp.infer import load_model
 from npp.pipeline import LCInput
-from npp.v4 import predict_v42
+from npp.v4 import predict_v43
 
 device = "cuda" if torch.cuda.is_available() else "cpu"
 model = load_model("models/npp_prod_v4.pt", device=device)
 lc = LCInput(t=t, y=mag, dy=err, band=band_index, lam=[472.0, 633.0], f_max=50.0)
-res = predict_v42(model, [lc], device=device)[0]
+res = predict_v43(model, [lc], device=device)[0]
 print(res["best_period"], res["best_period_err"], res["p_detected"])
 res["modes"]        # [{period, period_err, prob, ...}, ...]
 res["p_detected"]   # 1 - P(NONE): is the period among the candidates? (detection)
@@ -76,17 +78,17 @@ res["p_periodic"], res["log10_bayes_factor"], res["class_top"]
 - `band_index` numbers each epoch's band 0..n-1 in order of increasing wavelength.
 - `lam` gives those bands' effective wavelengths in nm. At most 3 bands.
 
-V4.2 allows short-baseline frequency corrections when well-sampled passbands
-agree. It restored four matches on the original benchmark and tied v4.1 on
-[600 independent Miras](V42.md#independent-results).
+V4.3 accelerates Fourier refinement on CUDA and combines eligible binned
+views with small input batches. It retains the [v4.2 short-baseline
+frequency corrections](V42.md) and uses the v4.2 implementation on CPU.
 
 To evaluate a survey with the latest research pipeline, run
-`python src/eval_real.py models/npp_prod_v4.pt gaia`. Use `--pipeline v4.2`
-to pin the version. The CLI uses the output tag `v42` for either invocation.
+`python src/eval_real.py models/npp_prod_v4.pt gaia`. Use `--pipeline v4.3`
+to pin the version. The CLI uses the output tag `v43` for either invocation.
 
 ### Earlier versions
 
-Use `--pipeline v4.1`, `--pipeline v4` or `--pipeline v3` to reproduce an
+Use `--pipeline v4.2`, `--pipeline v4.1`, `--pipeline v4` or `--pipeline v3` to reproduce an
 earlier pipeline. The v3 production model uses `models/npp_prod_v3.pt`
 with `npp.infer.predict`. The CLI keeps that pipeline for v3 checkpoints.
 
@@ -137,7 +139,9 @@ version explicitly with `--pipeline v4.1`. See [V41.md](V41.md) for timing detai
 | `src/npp/pipeline.py` | Stage 2. Truth-blind candidate set (channel peaks, harmonic family, daily/yearly/window aliases), multi-band phase folds, pairwise relation features, targets. |
 | `src/npp/model.py` | Stage 3. Circular-CNN fold encoder plus a relational transformer (the harmonic/alias/window pair bias is optional and off by default), GLOBAL and NONE tokens, and heads for selection, P(periodic), Δf/σ and class. |
 | `src/npp/infer.py` | Stage 4 and `predict` (one model or an ensemble list). Exact multiband Fourier χ² refinement (harmonics by BIC); σ from Fisher, a night-block bootstrap, a 4-segment jackknife and the network's σ; `p_detected` = 1 − P(NONE). |
-| `src/npp/refine_gpu.py` | Stage 4 on the GPU (float64, batched trig sums + Cholesky). Parity with the CPU reference is exact; 7–12× faster end to end. |
+| `src/npp/v4.py` | Versioned inference functions including `predict_v43` and `predict_v42`. |
+| `src/npp/refine_gpu.py`, `src/npp/moments_cuda.py`, `src/npp/normal_cuda.py` | Batched Fourier refinement, double-precision trigonometric sums and Cholesky solves. |
+| `src/benchmark_v43.py`, `src/summarize_v43.py` | [Seven-survey comparison and reproduction instructions](V43.md#reproduction). |
 | `src/npp/data.py` | real-data loaders: ASAS-SN benchmark, Stripe 82 RR Lyrae, ZTF, OGLE, Gaia, TESS, Rubin/LSST (best 3 of ugrizy). |
 | `src/train.py` | training on the infinite simulator stream. |
 | `src/eval_sim.py`, `src/eval_real.py`, `src/baselines.py`, `src/fap_baseline.py`, `src/sigma_split_test.py` | evaluation (simulated test set; real sets vs cuPeriod GLS/MHAOV/PDM/CE; Lomb-Scargle FAP; split-half σ test, `--cpu` for the numpy stage 4). |
@@ -148,7 +152,7 @@ version explicitly with `--pipeline v4.1`. See [V41.md](V41.md) for timing detai
 | `src/check_cpu_stage1.py`, `src/run_cpu_e2e.sh`, `src/cpu_parity_gpu.ps1` | the CPU stage 1: vs brute force (`ref`), vs the CUDA kernels (`cuda`, GPU-gated by the .ps1), throughput (`speed`), and the full CPU pipeline vs the stored GPU run (`e2e`). |
 | `data_scripts/`, `data/{ztf,ogle,gaia,tess,lsst}/` | validation-set builders and READMEs: ZTF DR24 (IRSA); OGLE V/I and Gaia DR3 G/BP/RP (read-only extracts from the owner's `varchive` archive); TESS from MAST via lightkurve (`tess_build.py`); Rubin LSSTCam alert photometry from the ALeRCE and Fink public APIs (`lsst_build.py crawl / match / fetch`). Targets and periods for both come from varchive's VSX spine. The ASAS-SN and Stripe 82 sets (`data/asassn`, `data/s82`) are copies of cuPeriod's benchmark datasets. |
 | `src/eval_tess_lsst.ps1` | TESS/Rubin evaluation: NPP on CPU and GPU (GPU-gated), split tests, baselines, FAP, CPU-vs-GPU comparison. |
-| `models/` | `npp_prod_v4.pt` for v4.2, v4.1 and v4. The earlier v3 production model uses `npp_prod_v3.pt`. |
+| `models/` | `npp_prod_v4.pt` for v4.3, v4.2, v4.1 and v4. The earlier v3 production model uses `npp_prod_v3.pt`. |
 | `runs/` | training checkpoints, not in git: **`prod_v3/ckpt.pt` (the production model: no pair bias, simulator v3, 52k steps from scratch)**, `v1/ckpt_final.pt`, `v2ft/ckpt.pt` (round-1 final, pair bias), `ens_201`–`ens_204` (no pair bias, fine-tuned from v2), `ens_101`/`ens_102` (from scratch), `a0_full`/`a1_nopair`/`a2_noattn` (ablations). |
 | `results/`, `figures/` | all evaluation outputs; `results/tables.md` collects the tables. |
 

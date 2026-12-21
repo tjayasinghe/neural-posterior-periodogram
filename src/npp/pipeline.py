@@ -11,6 +11,7 @@ from dataclasses import dataclass
 
 import numpy as np
 import torch
+from numba import njit
 
 try:
     import cupy as cp
@@ -76,51 +77,61 @@ def from_sim(lc) -> LCInput:
 # global (light-curve level) features, CPU
 # --------------------------------------------------------------------------------------
 
-def global_features(p: PreparedLC, dy_sorted: np.ndarray, f_max: float) -> np.ndarray:
+def global_features(p: PreparedLC, dy_sorted: np.ndarray, f_max: float, compiled=False) -> np.ndarray:
     """Light-curve level features; the last 3*N_POW slots are filled after the kernel."""
+    # NumPy and Numba can break equal-time sort ties differently. Keep NumPy
+    # for those curves so that the consecutive-difference feature is unchanged.
+    func = _compiled_features if compiled and not (np.diff(p.t) == 0).any() else _features
+    return func(p.t, p.y, p.w, p.band_off, p.lam, p.scale, p.t_span, p.nf, dy_sorted, f_max)
+
+
+def _features(t, y, w, offsets, lam, scale, span, nf, dy_sorted, f_max):
     g = np.zeros(N_GLOBAL, np.float32)
     for b in range(MAX_BANDS):
-        s, e = p.band_off[b], p.band_off[b + 1]
+        s, e = offsets[b], offsets[b + 1]
         n = e - s
         o = 12 * b
         if n == 0:
             continue
-        yb = p.y[s:e].astype(np.float64)
-        wb = p.w[s:e].astype(np.float64)
-        tb = p.t[s:e]
+        yb = y[s:e].astype(np.float64)
+        wb = w[s:e].astype(np.float64)
+        tb = t[s:e]
         g[o + 0] = 1.0
         g[o + 1] = math.log10(n)
-        g[o + 2] = p.lam[b] / 1000.0
-        g[o + 3] = math.log10(p.scale[b])
+        g[o + 2] = lam[b] / 1000.0
+        g[o + 3] = math.log10(scale[b])
         g[o + 4] = math.log10(np.median(dy_sorted[s:e]) + 1e-5)
         g[o + 5] = math.log10(np.sum(wb * yb * yb) / max(n - 1, 1) + 1e-6)
         if n > 2:
             d = np.diff(yb[np.argsort(tb)])
             g[o + 6] = math.log10(np.mean(d * d) / (np.var(yb) + 1e-9) + 1e-6)
         sd = yb.std() + 1e-9
-        g[o + 7] = np.clip(np.mean(((yb - yb.mean()) / sd) ** 3), -10, 10) / 3
-        g[o + 8] = np.clip(np.mean(((yb - yb.mean()) / sd) ** 4) - 3, -5, 50) / 10
+        g[o + 7] = min(max(np.mean(((yb - yb.mean()) / sd) ** 3), -10), 10) / 3
+        g[o + 8] = min(max(np.mean(((yb - yb.mean()) / sd) ** 4) - 3, -5), 50) / 10
         g[o + 9] = np.mean(np.abs(yb) > 3)
         g[o + 10] = math.log10(np.ptp(tb) + 1.0) / 3.5
-        g[o + 11] = math.log10(np.std(yb * p.scale[b]) + 1e-5)
+        g[o + 11] = math.log10(np.std(yb * scale[b]) + 1e-5)
     o = 12 * MAX_BANDS
-    g[o + 0] = math.log10(p.t_span) / 3.5
+    g[o + 0] = math.log10(span) / 3.5
     g[o + 1] = math.log10(f_max)
-    g[o + 2] = math.log10(p.nf) / 6
-    g[o + 3] = (p.band_off[1:] > p.band_off[:-1]).sum() / 3
-    g[o + 4] = abs(np.mean(np.exp(2j * np.pi * p.t / SIDEREAL_DAY)))
-    g[o + 5] = abs(np.mean(np.exp(2j * np.pi * p.t / YEAR)))
-    dt = np.diff(np.sort(p.t))
+    g[o + 2] = math.log10(nf) / 6
+    g[o + 3] = (offsets[1:] > offsets[:-1]).sum() / 3
+    g[o + 4] = abs(np.mean(np.exp(2j * np.pi * t / SIDEREAL_DAY)))
+    g[o + 5] = abs(np.mean(np.exp(2j * np.pi * t / YEAR)))
+    dt = np.diff(np.sort(t))
     g[o + 6] = math.log10(np.median(dt) + 1e-4) if dt.size else 0
-    g[o + 7] = math.log10(p.t.size) / 3.5
+    g[o + 7] = math.log10(t.size) / 3.5
     return g
 
 
-def prepare_lc(lc: LCInput):
+_compiled_features = njit(cache=True)(_features)
+
+
+def prepare_lc(lc: LCInput, compiled=False):
     """CPU part of the pipeline (runs in data-loader workers)."""
     p = prepare(lc.t, lc.y, lc.dy, lc.band, lc.lam, lc.f_max)
     order = np.lexsort((lc.t, lc.band))
-    return p, global_features(p, np.asarray(lc.dy)[order], lc.f_max)
+    return p, global_features(p, np.asarray(lc.dy)[order], lc.f_max, compiled)
 
 
 # --------------------------------------------------------------------------------------
@@ -316,7 +327,7 @@ def pair_features(freqs, mask, t_span, sb, device):
 # full batch assembly
 # --------------------------------------------------------------------------------------
 
-def make_batch(lcs: list[LCInput], device="cuda", prepared=None, pairs=False):
+def make_batch(lcs: list[LCInput], device="cuda", prepared=None, pairs=False, inference=False):
     """Build model inputs + targets. ``prepared`` = list of (PreparedLC, global feats).
     ``pairs``: also build the (B, K, K) relation features (only models trained with the
     harmonic/alias/window pair bias need them; the ablation showed it adds nothing)."""
@@ -375,6 +386,8 @@ def make_batch(lcs: list[LCInput], device="cuda", prepared=None, pairs=False):
         "glob": torch.as_tensor(gf, device=dev),
         "mask": torch.as_tensor(mask, device=dev),
     }
+    if inference:
+        return batch, dict(freqs=freqs, src=src, mask=mask)
     # targets
     f_true = np.array([lc.f_true for lc in lcs])
     periodic = np.array([lc.periodic for lc in lcs])

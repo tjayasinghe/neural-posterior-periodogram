@@ -107,31 +107,38 @@ def _independent(f, previous, span):
     return True
 
 
-def _finish(rows, views, device, n_boot, discarded=None):
+def _finish(rows, views, device, n_boot, discarded=None, prepared=None):
     """Refine only surviving modes. Keep the raw top period for diagnostics.
 
     Pool across spectral chunks to reduce padding and kernel launches. Resample
     only the top mode of the chosen view, as in the original posterior.
     """
+    def observations(lc):
+        if prepared is not None:
+            return prepared[id(lc)]
+        return prepare(lc.t, lc.y, lc.dy, lc.band, lc.lam, lc.f_max)
+
     jobs = []
     for i, (lc, r) in enumerate(zip(views, rows, strict=True)):
         if not r["modes"]:
             continue
-        p = prepare(lc.t, lc.y, lc.dy, lc.band, lc.lam, lc.f_max)
+        p = observations(lc)
         qp = float(np.sum([r["class_prob"][CLASSES[k]] for k in QP_IDS], dtype=np.float32))
         for j, m in enumerate(r["modes"]):
             jobs.append((p, m, j == 0 and n_boot > 0, qp))
         if discarded and i in discarded:
             raw, original = discarded[i]
             if original["modes"]:
-                p = prepare(raw.t, raw.y, raw.dy, raw.band, raw.lam, raw.f_max)
+                p = observations(raw)
                 jobs.append((p, original["modes"][0], False, 0.))
+    if prepared is not None:
+        prepared.clear()
     if not jobs:
         return
     out = refine_batch([job[0] for job in jobs], np.array([m["f_nn"] for _, m, _, _ in jobs]),
                        uncert=np.array([job[2] for job in jobs]), n_boot=n_boot, device=device,
                        fallback_sigma=np.array([m["sigma_nn"] for _, m, _, _ in jobs]),
-                       max_padded_points=196608,
+                       max_padded_points=196608, fused=prepared is not None,
                        fast=str(device).startswith("cuda") and cuda_available())
     for q, (_, m, _, qp) in enumerate(jobs):
         _apply_refinement(m, out, q, qp)
@@ -145,18 +152,19 @@ def _finish(rows, views, device, n_boot, discarded=None):
                 r["raw_period"] = raw["modes"][0]["period"] if raw["modes"] else np.nan
 
 
-def _prewhiten(model, results, residuals, steps, device, batch_size, fast, consensus):
+def _prewhiten(model, results, residuals, steps, device, batch_size, fast, consensus, fused):
     """Iteratively subtract accepted fits. The residual detection score is conditional."""
     for _ in range(steps):
         if not residuals:
             break
+        prepared = {} if fused else None
         guesses = predict(model, list(residuals.values()), device=device, batch_size=batch_size,
-                          n_modes=3, n_boot=0, do_refine=not fast)
+                          n_modes=3, n_boot=0, do_refine=not fast, _prepared=prepared)
         if fast:
             for guess in guesses:
                 guess["modes"] = [m for m in guess["modes"]
                                   if guess["p_detected"] > 0.5 and m["prob"] >= 0.1]
-            _finish(guesses, residuals.values(), device, 0)
+            _finish(guesses, residuals.values(), device, 0, prepared=prepared)
         remaining = {}
         for (i, lc), guess in zip(residuals.items(), guesses):
             if guess["p_detected"] <= 0.5:
@@ -202,26 +210,46 @@ def predict_v42(model, lcs, device="cuda", batch_size=64, n_modes=5, n_boot=30,
                     drift, max_secondary, search_all, fast=True, consensus=True)
 
 
+def predict_v43(model, lcs, device="cuda", batch_size=64, n_modes=5, n_boot=30,
+                adaptive=True, drift=True, max_secondary=2, search_all=False):
+    """v4.2 inference with fused Fourier reductions on CUDA. CPU keeps the v4.2 path."""
+    return _predict(model, lcs, device, batch_size, n_modes, n_boot, adaptive,
+                    drift, max_secondary, search_all, fast=True, consensus=True, fused=True)
+
+
 def _predict(model, lcs, device, batch_size, n_modes, n_boot, adaptive, drift,
-             max_secondary, search_all, fast, consensus=False):
+             max_secondary, search_all, fast, consensus=False, fused=False):
     if n_modes < 1 or max_secondary < 0 or n_boot < 0 or batch_size < 1:
         raise ValueError("invalid mode, bootstrap or batch count")
     lcs = list(lcs)
+    fused = fused and str(device).startswith("cuda") and cuda_available()
+    prepared = {} if fused else None
     options = dict(device=device, batch_size=batch_size, n_modes=n_modes,
-                   n_boot=n_boot, do_refine=not fast)
-    results = predict(model, lcs, **options)
+                   n_boot=n_boot, do_refine=not fast, _prepared=prepared)
+    # Binning is independent of the raw detection score. Fill spare slots
+    # with binned views on small calls. Trimming still needs the raw score.
+    joint = fused and adaptive and 2 * len(lcs) <= batch_size
+    proposals = [alternate_view(lc, 0.) for lc in lcs] if joint else []
+    binned = {i: v[1] for i, v in enumerate(proposals) if v and v[0] == "binned"}
+    results = predict(model, lcs + list(binned.values()), **options)
+    trials = dict(zip(binned, results[len(lcs):], strict=True))
+    del results[len(lcs):]
     discarded = {}
     views = lcs.copy()
     alternate = {}
     for i, (lc, r) in enumerate(zip(lcs, results)):
         r.update(view="raw", searched_freqs=r["freqs"], raw_period=r["best_period"])
         if adaptive:
-            proposal = alternate_view(lc, r["p_detected"])
-            if proposal:
+            proposal = proposals[i] if joint else alternate_view(lc, r["p_detected"])
+            if proposal and (proposal[0] == "binned" or r["p_detected"] < 0.5):
                 alternate[i] = proposal
     if alternate:
-        other = predict(model, [lc for _, lc in alternate.values()], **options)
-        for (i, (view, lc)), trial in zip(alternate.items(), other):
+        pending = [i for i in alternate if i not in trials]
+        if pending:
+            other = predict(model, [alternate[i][1] for i in pending], **options)
+            trials.update(zip(pending, other, strict=True))
+        for i, (view, lc) in alternate.items():
+            trial = trials[i]
             orig = results[i]
             orig["searched_freqs"] = np.union1d(orig["freqs"], trial["freqs"])
             # Compete as complete posteriors. Summing overlapping candidate
@@ -235,7 +263,7 @@ def _predict(model, lcs, device, batch_size, n_modes, n_boot, adaptive, drift,
                              raw_period=orig["best_period"])
                 results[i] = trial
     if fast:
-        _finish(results, views, device, n_boot, discarded)
+        _finish(results, views, device, n_boot, discarded, prepared=prepared)
     residuals = {}
     for i, (lc, r) in enumerate(zip(views, results)):
         r.update(secondary=[], period_pairs=[], reference_time=float(lc.t.min() + np.ptp(lc.t) / 2))
@@ -250,5 +278,5 @@ def _predict(model, lcs, device, batch_size, n_modes, n_boot, adaptive, drift,
         multi = sum(r["class_prob"][k] for k in ("RRD", "DSCT", "GDOR"))
         if max_secondary and (search_all or multi > 0.25):
             residuals[i] = replace(lc, y=fit.residual)
-    _prewhiten(model, results, residuals, max_secondary, device, batch_size, fast, consensus)
+    _prewhiten(model, results, residuals, max_secondary, device, batch_size, fast, consensus, fused)
     return results

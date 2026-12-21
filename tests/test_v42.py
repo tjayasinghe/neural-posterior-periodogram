@@ -32,12 +32,12 @@ def mode(lc, enabled=True):
 class VersionTests(unittest.TestCase):
     def test_latest_and_pinned_pipelines(self):
         v3, v4 = SimpleNamespace(sim_version=3), SimpleNamespace(sim_version=4)
-        self.assertEqual(LATEST_PIPELINE, "v4.2")
+        self.assertEqual(LATEST_PIPELINE, "v4.3")
         self.assertEqual(resolve_pipeline(v4, "auto"), LATEST_PIPELINE)
         self.assertEqual(resolve_pipeline([v4, v4], "auto"), LATEST_PIPELINE)
         self.assertEqual(resolve_pipeline(v3, "auto"), "v3")
         self.assertEqual(resolve_pipeline([v3, v4], "auto"), "v3")
-        for pipeline in ("v3", "v4", "v4.1", "v4.2"):
+        for pipeline in ("v3", "v4", "v4.1", "v4.2", "v4.3"):
             self.assertEqual(resolve_pipeline(v4, pipeline), pipeline)
 
 
