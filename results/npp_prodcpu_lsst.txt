@@ -1,0 +1,13 @@
+== lsst (140 stars) tag=prodcpu
+NPP            exact1% 0.421  harmonic1% 0.471   (n=140)
+top-z peak     exact1% 0.121  harmonic1% 0.279
+candidate recall 0.679
+GOLD (reference period independently confirmed, n=140): NPP exact1% 0.421 harmonic1% 0.471
+by type (NPP exact / n):
+   DSCT       0.80 / 5
+   EA         0.14 / 7
+   ECL        0.08 / 39
+   EW         0.44 / 27
+   ROT        0.14 / 7
+   RRab       0.72 / 47
+   RRc        0.50 / 8

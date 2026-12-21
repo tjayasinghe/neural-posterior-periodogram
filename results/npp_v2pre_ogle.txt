@@ -1,0 +1,18 @@
+== ogle (1200 stars) tag=v2pre
+NPP            exact1% 0.915  harmonic1% 0.971   (n=1200)
+top-z peak     exact1% 0.655  harmonic1% 0.924
+candidate recall 0.988
+GOLD (Chen period confirmed by independent VSX, n=1200): NPP exact1% 0.915 harmonic1% 0.971
+by type (NPP exact / n):
+   ACEP       0.98 / 100
+   DCEP_1O    1.00 / 100
+   DCEP_F     1.00 / 100
+   DSCT       0.97 / 100
+   ECL_C      0.95 / 100
+   ECL_D      0.93 / 100
+   ELL        0.66 / 100
+   MIRA       0.84 / 100
+   ROT        0.82 / 100
+   RRab       0.98 / 100
+   RRc        0.98 / 100
+   T2CEP      0.87 / 100

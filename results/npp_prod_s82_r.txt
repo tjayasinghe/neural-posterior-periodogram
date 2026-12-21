@@ -1,0 +1,11 @@
+== s82_r (100 stars) tag=prod
+NPP            exact1% 0.960  harmonic1% 0.980   (n=100)
+top-z peak     exact1% 0.640  harmonic1% 0.840
+candidate recall 1.000
+CE             exact1% 0.700  harmonic1% 0.740
+GLS            exact1% 0.670  harmonic1% 0.670
+MHAOV          exact1% 0.920  harmonic1% 0.940
+PDM            exact1% 0.910  harmonic1% 0.940
+by type (NPP exact / n):
+   RRab       1.00 / 80
+   RRc        0.80 / 20

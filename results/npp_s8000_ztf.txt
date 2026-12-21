@@ -1,0 +1,21 @@
+== ztf (1558 stars) tag=s8000
+NPP            exact1% 0.743  harmonic1% 0.789   (n=1155)
+top-z peak     exact1% 0.565  harmonic1% 0.763
+candidate recall 0.891
+GOLD (Chen period confirmed by independent VSX, n=551): NPP exact1% 0.933 harmonic1% 0.964
+P(periodic): periodic vs const: AUC 0.933; const with P>0.5: 0.053; periodic with P>0.5: 0.895
+P(periodic): periodic vs qso: AUC 0.966; qso with P>0.5: 0.000; periodic with P>0.5: 0.895
+by type (NPP exact / n):
+   BYDra      0.56 / 104
+   CONST      nan / 0
+   Cep-I      0.96 / 103
+   Cep-II     0.92 / 105
+   DSCT       0.93 / 106
+   EA         0.94 / 106
+   EW         0.93 / 105
+   Mira       0.14 / 106
+   QSO        nan / 0
+   RRab       1.00 / 106
+   RRc        0.98 / 105
+   RSCVn      0.63 / 103
+   SR         0.17 / 106

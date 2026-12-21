@@ -1,0 +1,56 @@
+periodic N=4130  candidate recall 0.747
+accuracy (exact period within tolerance), all periodic:
+   npp=0.613  top=0.380  gls_mb=0.433  ls_b1=0.429  mh3=0.352  aov=0.291
+detectable subset (z_true>5, N=3047):
+   npp=0.816  top=0.506  gls_mb=0.575  ls_b1=0.572  mh3=0.473  aov=0.393
+by class (detectable subset):  npp | best-classical-channel | top-z
+   CEP      n= 274  npp 0.92 | 0.91 | 0.76
+   DSCT     n= 285  npp 0.77 | 0.82 | 0.74
+   EA       n= 220  npp 0.69 | 0.30 | 0.25
+   EB       n= 155  npp 0.88 | 0.51 | 0.45
+   ELL      n=  28  npp 0.32 | 0.14 | 0.04
+   EW       n= 437  npp 0.89 | 0.16 | 0.11
+   GDOR     n=  86  npp 0.66 | 0.72 | 0.66
+   GENERIC  n= 220  npp 0.75 | 0.80 | 0.68
+   MIRA     n= 168  npp 0.94 | 0.91 | 0.51
+   ROT      n= 222  npp 0.55 | 0.55 | 0.45
+   RRAB     n= 376  npp 0.97 | 0.90 | 0.75
+   RRC      n= 231  npp 0.93 | 0.93 | 0.76
+   RRD      n=  69  npp 0.78 | 0.68 | 0.55
+   RVTAU    n=  56  npp 0.88 | 0.39 | 0.20
+   SR       n= 220  npp 0.64 | 0.67 | 0.25
+by cadence (detectable subset):
+   ASASSN   n= 515  npp 0.90 | 0.64 | 0.60
+   GAIA     n= 375  npp 0.73 | 0.59 | 0.42
+   LSST     n= 166  npp 0.74 | 0.54 | 0.36
+   OGLE     n= 366  npp 0.85 | 0.54 | 0.53
+   RANDOM   n= 437  npp 0.82 | 0.67 | 0.57
+   TESS     n= 383  npp 0.79 | 0.43 | 0.45
+   ZTF      n= 805  npp 0.82 | 0.57 | 0.50
+by number of bands (detectable):
+   1 bands n= 852  npp 0.83  gls_mb 0.53  mh3 0.45
+   2 bands n=1235  npp 0.83  gls_mb 0.59  mh3 0.49
+   3 bands n= 960  npp 0.79  gls_mb 0.60  mh3 0.48
+top-probability ECE = 0.0195
+   reliability (bin, mean conf, accuracy, n): [[0.05, 0.093, 1.0, 1], [0.15, 0.166, 0.475, 40], [0.25, 0.256, 0.509, 55], [0.35, 0.355, 0.604, 111], [0.45, 0.455, 0.648, 182], [0.55, 0.547, 0.672, 253], [0.65, 0.649, 0.729, 251], [0.75, 0.75, 0.721, 330], [0.85, 0.859, 0.853, 611], [0.95, 0.981, 0.981, 6358]]
+P(periodic) AUC all = 0.9435
+P(periodic) AUC detectable-periodic vs aperiodic = 0.9813
+false-positive rate at P>0.5 per aperiodic class:
+   CONST      n=1000  FPR 0.054  mean P 0.281
+   DRW        n= 696  FPR 0.047  mean P 0.131
+   FLARE      n= 252  FPR 0.052  mean P 0.220
+   LOWQ       n= 326  FPR 0.120  mean P 0.204
+   MICROLENS  n= 165  FPR 0.030  mean P 0.151
+   OUTBURST   n= 187  FPR 0.011  mean P 0.031
+   REDNOISE   n= 533  FPR 0.051  mean P 0.180
+   SYSTEMATIC n= 260  FPR 0.035  mean P 0.104
+   TREND      n= 311  FPR 0.035  mean P 0.249
+   YSO        n= 332  FPR 0.075  mean P 0.133
+sigma coverage [coherent] N=2034: refine |z|<1 0.599 |z|<2 0.881 median|z| 0.82 (0.67 ideal); NN |z|<1 0.699 |z|<2 0.950
+   FINAL rule max(Fisher,boot,jack) (+) P_QP*NN: |z|<1 0.800 |z|<2 0.971 |z|<3 0.995 median|z| 0.48
+   [N=1046] Fisher+boot |z|<1 0.673 |z|<2 0.924 median|z| 0.73;  combined(boot, P_QP*NN) |z|<1 0.686 |z|<2 0.930 median|z| 0.72
+   median |rel err| refine 5.68e-06  NN 9.67e-06  median sigma_f*T refine 0.0084
+sigma coverage [quasi-periodic] N=497: refine |z|<1 0.099 |z|<2 0.177 median|z| 8.92 (0.67 ideal); NN |z|<1 0.662 |z|<2 0.893
+   FINAL rule max(Fisher,boot,jack) (+) P_QP*NN: |z|<1 0.675 |z|<2 0.871 |z|<3 0.920 median|z| 0.66
+   [N=249] Fisher+boot |z|<1 0.133 |z|<2 0.229 median|z| 5.46;  combined(boot, P_QP*NN) |z|<1 0.631 |z|<2 0.855 median|z| 0.71
+   median |rel err| refine 6.13e-03  NN 7.10e-03  median sigma_f*T refine 0.0135

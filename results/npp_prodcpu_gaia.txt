@@ -1,0 +1,29 @@
+== gaia (300 stars) tag=prodcpu
+NPP            exact1% 0.704  harmonic1% 0.712   (n=226)
+top-z peak     exact1% 0.358  harmonic1% 0.562
+candidate recall 0.898
+CE             exact1% 0.527  harmonic1% 0.642
+GLS            exact1% 0.602  harmonic1% 0.686
+MHAOV          exact1% 0.558  harmonic1% 0.726
+PDM            exact1% 0.615  harmonic1% 0.730
+GOLD (reference period independently confirmed, n=104): NPP exact1% 0.952 harmonic1% 0.952
+   GOLD CE       exact1% 0.769  harmonic1% 0.885
+   GOLD GLS      exact1% 0.827  harmonic1% 0.933
+   GOLD MHAOV    exact1% 0.769  harmonic1% 0.962
+   GOLD PDM      exact1% 0.856  harmonic1% 0.971
+P(periodic): periodic vs agn: AUC 0.792; agn with P>0.5: 0.390; periodic with P>0.5: 0.783
+P(periodic): periodic vs const: AUC 0.829; const with P>0.5: 0.212; periodic with P>0.5: 0.783
+by type (NPP exact / n):
+   ACEP       1.00 / 12
+   AGN        nan / 0
+   CONST      nan / 0
+   DCEP_1O    1.00 / 17
+   DCEP_F     0.96 / 24
+   DSCT       0.79 / 14
+   ECL        0.87 / 23
+   LPV_MIRA   0.29 / 24
+   LPV_SR     0.21 / 29
+   ROT        0.17 / 23
+   RRab       1.00 / 17
+   RRc        1.00 / 19
+   T2CEP      0.96 / 24

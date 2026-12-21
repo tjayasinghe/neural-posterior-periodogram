@@ -1,0 +1,48 @@
+periodic N=2073  candidate recall 0.756
+accuracy (exact period within tolerance), all periodic:
+   npp=0.552  top=0.392  gls_mb=0.445  ls_b1=0.441  mh3=0.358  aov=0.296
+detectable subset (z_true>5, N=1543):
+   npp=0.734  top=0.518  gls_mb=0.587  ls_b1=0.583  mh3=0.477  aov=0.396
+by class (detectable subset):  npp | best-classical-channel | top-z
+   CEP      n= 135  npp 0.87 | 0.90 | 0.73
+   DSCT     n= 136  npp 0.68 | 0.84 | 0.78
+   EA       n= 113  npp 0.57 | 0.29 | 0.24
+   EB       n=  76  npp 0.86 | 0.55 | 0.47
+   ELL      n=  16  npp 0.00 | 0.19 | 0.06
+   EW       n= 224  npp 0.80 | 0.17 | 0.12
+   GDOR     n=  44  npp 0.64 | 0.80 | 0.73
+   GENERIC  n= 122  npp 0.67 | 0.82 | 0.67
+   MIRA     n=  81  npp 0.90 | 0.93 | 0.53
+   ROT      n= 115  npp 0.39 | 0.57 | 0.46
+   RRAB     n= 193  npp 0.93 | 0.90 | 0.77
+   RRC      n= 123  npp 0.85 | 0.92 | 0.73
+   RRD      n=  40  npp 0.75 | 0.72 | 0.55
+   RVTAU    n=  24  npp 0.58 | 0.38 | 0.17
+   SR       n= 101  npp 0.56 | 0.71 | 0.31
+by cadence (detectable subset):
+   ASASSN   n= 272  npp 0.84 | 0.64 | 0.60
+   GAIA     n= 197  npp 0.66 | 0.66 | 0.47
+   LSST     n=  87  npp 0.60 | 0.53 | 0.32
+   OGLE     n= 172  npp 0.68 | 0.49 | 0.51
+   RANDOM   n= 228  npp 0.76 | 0.67 | 0.58
+   TESS     n= 193  npp 0.69 | 0.44 | 0.46
+   ZTF      n= 394  npp 0.76 | 0.59 | 0.53
+by number of bands (detectable):
+   1 bands n= 425  npp 0.73  gls_mb 0.55  mh3 0.46
+   2 bands n= 624  npp 0.75  gls_mb 0.58  mh3 0.48
+   3 bands n= 494  npp 0.72  gls_mb 0.62  mh3 0.49
+top-probability ECE = 0.0153
+   reliability (bin, mean conf, accuracy, n): [[0.15, 0.174, 0.0, 3], [0.25, 0.268, 0.436, 39], [0.35, 0.354, 0.453, 86], [0.45, 0.453, 0.535, 127], [0.55, 0.551, 0.659, 164], [0.65, 0.65, 0.673, 202], [0.75, 0.753, 0.773, 278], [0.85, 0.861, 0.872, 516], [0.95, 0.971, 0.972, 2681]]
+P(periodic) AUC all = 0.8727
+P(periodic) AUC detectable-periodic vs aperiodic = 0.9291
+false-positive rate at P>0.5 per aperiodic class:
+   CONST      n= 481  FPR 0.168  mean P 0.338
+   DRW        n= 380  FPR 0.139  mean P 0.255
+   FLARE      n= 116  FPR 0.095  mean P 0.284
+   LOWQ       n= 159  FPR 0.195  mean P 0.321
+   MICROLENS  n=  91  FPR 0.099  mean P 0.215
+   OUTBURST   n=  85  FPR 0.071  mean P 0.126
+   REDNOISE   n= 254  FPR 0.185  mean P 0.297
+   SYSTEMATIC n= 133  FPR 0.459  mean P 0.476
+   TREND      n= 161  FPR 0.130  mean P 0.281
+   YSO        n= 163  FPR 0.123  mean P 0.272

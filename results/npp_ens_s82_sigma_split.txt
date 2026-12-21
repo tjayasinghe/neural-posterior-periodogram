@@ -1,0 +1,3 @@
+s82 [Fisher]: N=96  median|z|=1.72 (0.674 ideal)  |z|<1 0.33 (0.68)  |z|<2 0.56 (0.95)  |z|<3 0.68
+s82 [max(Fisher, night-bootstrap)]: N=96  median|z|=1.38 (0.674 ideal)  |z|<1 0.39 (0.68)  |z|<2 0.64 (0.95)  |z|<3 0.78
+s82 [max(Fisher, bootstrap, 4-segment jackknife)]: N=96  median|z|=0.44 (0.674 ideal)  |z|<1 0.76 (0.68)  |z|<2 0.94 (0.95)  |z|<3 0.99

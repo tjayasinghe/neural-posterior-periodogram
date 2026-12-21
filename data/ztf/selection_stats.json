@@ -1,0 +1,495 @@
+{
+ "seed": 20261022,
+ "fetched": "2026-10-22",
+ "chen_pool": {
+  "EW": {
+   "n_after_cuts": 238512,
+   "thin_k": 40,
+   "pool": 6037
+  },
+  "EA": {
+   "n_after_cuts": 37761,
+   "thin_k": 7,
+   "pool": 5511
+  },
+  "RRab": {
+   "n_after_cuts": 24083,
+   "thin_k": 5,
+   "pool": 4734
+  },
+  "RRc": {
+   "n_after_cuts": 10663,
+   "thin_k": 2,
+   "pool": 5326
+  },
+  "Cep-I": {
+   "n_after_cuts": 784,
+   "thin_k": 1,
+   "pool": 784
+  },
+  "Cep-II": {
+   "n_after_cuts": 268,
+   "thin_k": 1,
+   "pool": 268
+  },
+  "DSCT": {
+   "n_after_cuts": 13537,
+   "thin_k": 3,
+   "pool": 4541
+  },
+  "BYDra": {
+   "n_after_cuts": 75861,
+   "thin_k": 13,
+   "pool": 5789
+  },
+  "RSCVn": {
+   "n_after_cuts": 69985,
+   "thin_k": 12,
+   "pool": 5803
+  },
+  "SR": {
+   "n_after_cuts": 90329,
+   "thin_k": 16,
+   "pool": 5745
+  },
+  "Mira": {
+   "n_after_cuts": 7927,
+   "thin_k": 2,
+   "pool": 3969
+  }
+ },
+ "chen_pool_vsx": {
+  "all_vsx_periods": {
+   "n": 48364,
+   "1x": 45739,
+   "2x": 183,
+   "0.5x": 64,
+   "other": 2378,
+   "per_class": {
+    "BYDra": {
+     "n": 5785,
+     "1x": 5755,
+     "2x": 8,
+     "0.5x": 1,
+     "other": 21
+    },
+    "Cep-I": {
+     "n": 782,
+     "1x": 773,
+     "2x": 5,
+     "0.5x": 0,
+     "other": 4
+    },
+    "Cep-II": {
+     "n": 268,
+     "1x": 240,
+     "2x": 14,
+     "0.5x": 1,
+     "other": 13
+    },
+    "DSCT": {
+     "n": 4541,
+     "1x": 4504,
+     "2x": 11,
+     "0.5x": 0,
+     "other": 26
+    },
+    "EA": {
+     "n": 5503,
+     "1x": 5453,
+     "2x": 8,
+     "0.5x": 26,
+     "other": 16
+    },
+    "EW": {
+     "n": 6033,
+     "1x": 5960,
+     "2x": 2,
+     "0.5x": 25,
+     "other": 46
+    },
+    "Mira": {
+     "n": 3943,
+     "1x": 2276,
+     "2x": 10,
+     "0.5x": 9,
+     "other": 1648
+    },
+    "RRab": {
+     "n": 4732,
+     "1x": 4700,
+     "2x": 4,
+     "0.5x": 1,
+     "other": 27
+    },
+    "RRc": {
+     "n": 5322,
+     "1x": 4860,
+     "2x": 88,
+     "0.5x": 0,
+     "other": 374
+    },
+    "RSCVn": {
+     "n": 5802,
+     "1x": 5751,
+     "2x": 31,
+     "0.5x": 0,
+     "other": 20
+    },
+    "SR": {
+     "n": 5653,
+     "1x": 5467,
+     "2x": 2,
+     "0.5x": 1,
+     "other": 183
+    }
+   }
+  },
+  "independent_vsx_periods": {
+   "n": 10502,
+   "1x": 8643,
+   "2x": 158,
+   "0.5x": 54,
+   "other": 1647,
+   "per_class": {
+    "BYDra": {
+     "n": 71,
+     "1x": 41,
+     "2x": 8,
+     "0.5x": 1,
+     "other": 21
+    },
+    "Cep-I": {
+     "n": 162,
+     "1x": 154,
+     "2x": 4,
+     "0.5x": 0,
+     "other": 4
+    },
+    "Cep-II": {
+     "n": 107,
+     "1x": 93,
+     "2x": 2,
+     "0.5x": 1,
+     "other": 11
+    },
+    "DSCT": {
+     "n": 256,
+     "1x": 219,
+     "2x": 11,
+     "0.5x": 0,
+     "other": 26
+    },
+    "EA": {
+     "n": 412,
+     "1x": 366,
+     "2x": 8,
+     "0.5x": 23,
+     "other": 15
+    },
+    "EW": {
+     "n": 560,
+     "1x": 493,
+     "2x": 2,
+     "0.5x": 19,
+     "other": 46
+    },
+    "Mira": {
+     "n": 1114,
+     "1x": 166,
+     "2x": 4,
+     "0.5x": 8,
+     "other": 936
+    },
+    "RRab": {
+     "n": 3856,
+     "1x": 3824,
+     "2x": 4,
+     "0.5x": 1,
+     "other": 27
+    },
+    "RRc": {
+     "n": 3661,
+     "1x": 3200,
+     "2x": 87,
+     "0.5x": 0,
+     "other": 374
+    },
+    "RSCVn": {
+     "n": 101,
+     "1x": 53,
+     "2x": 28,
+     "0.5x": 0,
+     "other": 20
+    },
+    "SR": {
+     "n": 202,
+     "1x": 34,
+     "2x": 0,
+     "0.5x": 1,
+     "other": 167
+    }
+   }
+  },
+  "n_with_vsx_match": 48443,
+  "n_total": 48507
+ },
+ "chen_selected_vsx": {
+  "all_vsx_periods": {
+   "n": 1156,
+   "1x": 922,
+   "2x": 42,
+   "0.5x": 10,
+   "other": 182,
+   "per_class": {
+    "BYDra": {
+     "n": 106,
+     "1x": 81,
+     "2x": 7,
+     "0.5x": 1,
+     "other": 17
+    },
+    "Cep-I": {
+     "n": 105,
+     "1x": 102,
+     "2x": 3,
+     "0.5x": 0,
+     "other": 0
+    },
+    "Cep-II": {
+     "n": 106,
+     "1x": 91,
+     "2x": 6,
+     "0.5x": 1,
+     "other": 8
+    },
+    "DSCT": {
+     "n": 106,
+     "1x": 100,
+     "2x": 2,
+     "0.5x": 0,
+     "other": 4
+    },
+    "EA": {
+     "n": 106,
+     "1x": 101,
+     "2x": 3,
+     "0.5x": 1,
+     "other": 1
+    },
+    "EW": {
+     "n": 106,
+     "1x": 94,
+     "2x": 0,
+     "0.5x": 5,
+     "other": 7
+    },
+    "Mira": {
+     "n": 104,
+     "1x": 38,
+     "2x": 0,
+     "0.5x": 2,
+     "other": 64
+    },
+    "RRab": {
+     "n": 106,
+     "1x": 106,
+     "2x": 0,
+     "0.5x": 0,
+     "other": 0
+    },
+    "RRc": {
+     "n": 106,
+     "1x": 90,
+     "2x": 3,
+     "0.5x": 0,
+     "other": 13
+    },
+    "RSCVn": {
+     "n": 106,
+     "1x": 76,
+     "2x": 18,
+     "0.5x": 0,
+     "other": 12
+    },
+    "SR": {
+     "n": 99,
+     "1x": 43,
+     "2x": 0,
+     "0.5x": 0,
+     "other": 56
+    }
+   }
+  },
+  "independent_vsx_periods": {
+   "n": 776,
+   "1x": 556,
+   "2x": 38,
+   "0.5x": 8,
+   "other": 174,
+   "per_class": {
+    "BYDra": {
+     "n": 64,
+     "1x": 39,
+     "2x": 7,
+     "0.5x": 1,
+     "other": 17
+    },
+    "Cep-I": {
+     "n": 68,
+     "1x": 65,
+     "2x": 3,
+     "0.5x": 0,
+     "other": 0
+    },
+    "Cep-II": {
+     "n": 66,
+     "1x": 56,
+     "2x": 2,
+     "0.5x": 1,
+     "other": 7
+    },
+    "DSCT": {
+     "n": 64,
+     "1x": 58,
+     "2x": 2,
+     "0.5x": 0,
+     "other": 4
+    },
+    "EA": {
+     "n": 66,
+     "1x": 61,
+     "2x": 3,
+     "0.5x": 1,
+     "other": 1
+    },
+    "EW": {
+     "n": 74,
+     "1x": 63,
+     "2x": 0,
+     "0.5x": 4,
+     "other": 7
+    },
+    "Mira": {
+     "n": 69,
+     "1x": 10,
+     "2x": 0,
+     "0.5x": 1,
+     "other": 58
+    },
+    "RRab": {
+     "n": 93,
+     "1x": 93,
+     "2x": 0,
+     "0.5x": 0,
+     "other": 0
+    },
+    "RRc": {
+     "n": 84,
+     "1x": 68,
+     "2x": 3,
+     "0.5x": 0,
+     "other": 13
+    },
+    "RSCVn": {
+     "n": 64,
+     "1x": 34,
+     "2x": 18,
+     "0.5x": 0,
+     "other": 12
+    },
+    "SR": {
+     "n": 64,
+     "1x": 9,
+     "2x": 0,
+     "0.5x": 0,
+     "other": 55
+    }
+   }
+  },
+  "n_with_vsx_match": 1156,
+  "n_total": 1166
+ },
+ "qso_pool": {
+  "thinned_pool": 5671,
+  "after_z_gaia_chen_vsx_cuts": 5394,
+  "selected": 212,
+  "removed_in_chen": 21,
+  "removed_vsx_stellar_type": 4
+ },
+ "const_pool": {
+  "removed_vsx": 35,
+  "removed_chen": 0,
+  "removed_chensusp": 0,
+  "thinned_pool": 7092,
+  "after_variable_xmatch_cuts": 7057,
+  "selected": 212
+ },
+ "selected_counts": [
+  {
+   "set": "const",
+   "class_label": "CONST",
+   "n": 212
+  },
+  {
+   "set": "periodic",
+   "class_label": "BYDra",
+   "n": 106
+  },
+  {
+   "set": "periodic",
+   "class_label": "Cep-I",
+   "n": 106
+  },
+  {
+   "set": "periodic",
+   "class_label": "Cep-II",
+   "n": 106
+  },
+  {
+   "set": "periodic",
+   "class_label": "DSCT",
+   "n": 106
+  },
+  {
+   "set": "periodic",
+   "class_label": "EA",
+   "n": 106
+  },
+  {
+   "set": "periodic",
+   "class_label": "EW",
+   "n": 106
+  },
+  {
+   "set": "periodic",
+   "class_label": "Mira",
+   "n": 106
+  },
+  {
+   "set": "periodic",
+   "class_label": "RRab",
+   "n": 106
+  },
+  {
+   "set": "periodic",
+   "class_label": "RRc",
+   "n": 106
+  },
+  {
+   "set": "periodic",
+   "class_label": "RSCVn",
+   "n": 106
+  },
+  {
+   "set": "periodic",
+   "class_label": "SR",
+   "n": 106
+  },
+  {
+   "set": "qso",
+   "class_label": "QSO",
+   "n": 212
+  }
+ ]
+}

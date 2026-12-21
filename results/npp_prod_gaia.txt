@@ -1,0 +1,29 @@
+== gaia (1500 stars) tag=prod
+NPP            exact1% 0.727  harmonic1% 0.744   (n=1100)
+top-z peak     exact1% 0.431  harmonic1% 0.608
+candidate recall 0.913
+CE             exact1% 0.577  harmonic1% 0.651
+GLS            exact1% 0.659  harmonic1% 0.729
+MHAOV          exact1% 0.608  harmonic1% 0.743
+PDM            exact1% 0.655  harmonic1% 0.733
+GOLD (reference period independently confirmed, n=543): NPP exact1% 0.934 harmonic1% 0.945
+   GOLD CE       exact1% 0.770  harmonic1% 0.856
+   GOLD GLS      exact1% 0.831  harmonic1% 0.932
+   GOLD MHAOV    exact1% 0.801  harmonic1% 0.950
+   GOLD PDM      exact1% 0.853  harmonic1% 0.947
+P(periodic): periodic vs agn: AUC 0.836; agn with P>0.5: 0.380; periodic with P>0.5: 0.823
+P(periodic): periodic vs const: AUC 0.856; const with P>0.5: 0.180; periodic with P>0.5: 0.823
+by type (NPP exact / n):
+   ACEP       0.99 / 100
+   AGN        nan / 0
+   CONST      nan / 0
+   DCEP_1O    0.98 / 100
+   DCEP_F     0.97 / 100
+   DSCT       0.75 / 100
+   ECL        0.75 / 100
+   LPV_MIRA   0.29 / 100
+   LPV_SR     0.21 / 100
+   ROT        0.17 / 100
+   RRab       0.94 / 100
+   RRc        0.99 / 100
+   T2CEP      0.96 / 100

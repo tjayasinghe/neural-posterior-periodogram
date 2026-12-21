@@ -1,0 +1,18 @@
+== tess (458 stars) tag=prodcpu
+NPP            exact1% 0.690  harmonic1% 0.762   (n=458)
+top-z peak     exact1% 0.441  harmonic1% 0.681
+candidate recall 0.871
+GOLD (reference period independently confirmed, n=458): NPP exact1% 0.690 harmonic1% 0.762
+by type (NPP exact / n):
+   DCEP       0.85 / 40
+   DSCT       0.55 / 40
+   EA         0.85 / 40
+   EB         0.70 / 40
+   ELL        0.72 / 40
+   EW         0.95 / 40
+   HADS       0.93 / 40
+   ROT        0.23 / 40
+   RRAB       0.90 / 40
+   RRC        0.72 / 40
+   SR         0.00 / 30
+   T2CEP      0.71 / 28

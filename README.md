@@ -1,0 +1,118 @@
+# NPP: the Neural Posterior Periodogram
+
+A simulation-trained, candidate-relational neural periodogram for irregularly sampled,
+multi-band (≤3 filters) light curves. For each light curve it returns:
+
+- a calibrated posterior over frequency, as a set of modes with probabilities and local
+  widths (for example "P = 0.4123 d at 61%, 2P at 38%");
+- `p_detected`, the probability that a period is among its candidates (the detection
+  statistic), plus P(periodic) and a prior-free Bayes factor;
+- a period uncertainty σ_P;
+- a variable-class posterior.
+
+It runs on a CUDA GPU or entirely on the CPU. It was trained only on simulated light curves
+and validated blind on seven real surveys: ZTF, ASAS-SN, SDSS Stripe 82, OGLE, Gaia, TESS and
+Rubin LSSTCam alerts. On every survey it beats the classical methods (GLS, MHAOV, PDM,
+conditional entropy) run on the same frequency grids, most of all on eclipsing binaries.
+
+- [REPORT.md](REPORT.md): results, four research rounds.
+- [DESIGN.md](DESIGN.md): the method.
+- [literature_review.md](literature_review.md): prior art.
+
+This is a research repository. NPP was developed in October 2026 inside
+[cuPeriod](https://github.com/tjayasinghe/cuPeriod) and moved here in December 2026. cuPeriod
+supplies the classical baselines and is the planned home of a `method="NPP"` (REPORT §9).
+
+## Setup
+
+With [uv](https://docs.astral.sh/uv/), from the repository root:
+
+```bash
+uv sync --extra gpu --extra baselines
+```
+
+- **torch:** on Windows and Linux it comes from PyTorch's CUDA 12.8 index.
+- **`gpu`:** cupy, for the stage-1 CUDA kernels. Without it, or without a GPU, stage 1 runs on
+  the numba CPU path.
+- **`baselines`:** cuPeriod, for the classical comparisons.
+- **`data`:** lightkurve, the ALeRCE client and the other tools `data_scripts/` uses to rebuild
+  the validation sets. Not needed otherwise.
+
+The light-curve data (`data/<survey>/*.parquet`, about 1 GB) and the training checkpoints
+(`runs/`) are not in git. Each `data/<survey>/README.md` says how its set was built.
+
+## Quick start
+
+```python
+import sys; sys.path.insert(0, "src")
+from npp.infer import load_model, predict
+from npp.pipeline import LCInput
+
+model = load_model("models/npp_prod_v3.pt")   # no GPU: load_model(path, "cpu")
+lc = LCInput(t=t, y=mag, dy=err, band=band_index, lam=[472.0, 633.0], f_max=50.0)
+res = predict(model, [lc])[0]                 # no GPU: predict(..., device="cpu")
+res["modes"]        # [{period, period_err, prob, ...}, ...]
+res["p_detected"]   # 1 - P(NONE): is the period among the candidates? (detection)
+res["p_periodic"], res["log10_bayes_factor"], res["class_top"]
+```
+
+- `band_index` numbers each epoch's band 0..n-1 in order of increasing wavelength.
+- `lam` gives those bands' effective wavelengths in nm. At most 3 bands.
+- `models/npp_prod_v3.pt` is the production model (round 3: simulator v3, no pair bias), as
+  weights only. `runs/prod_v3/ckpt.pt`, when present, is the same model with its optimizer state.
+
+## Layout
+
+| path | what |
+|---|---|
+| `src/npp/sim.py` | on-the-fly simulator: the training prior. 15 periodic classes, 10 aperiodic, 7 survey cadences, chromatic signals, realistic noise. `NPP_SIM_VERSION=2` adds pulsator/contact-binary curvature cues; `=3` adds asymmetric ellipsoidals, the RV Tau period-convention rule and more Gaia-like sparse red-noise/AGN nulls. |
+| `src/npp/spectral.py` | Stage 1. Fused CUDA kernels (cupy RawKernel): multiband LS (offsets), per-band 1- and 3-harmonic LS, 32-bin AOV and the spectral window for a whole batch in one pass (exact 32-bit fixed-point phases), plus a segmented top-k peak kernel. Without a CUDA device (or with `backend="cpu"`) it dispatches to `spectral_cpu.py`. |
+| `src/npp/spectral_cpu.py` | Stage 1 on the CPU: numba ports of the three kernels (float64, fixed-point phases resynchronised every 64 frequencies, phase recurrence in between). |
+| `src/npp/pipeline.py` | Stage 2. Truth-blind candidate set (channel peaks, harmonic family, daily/yearly/window aliases), multi-band phase folds, pairwise relation features, targets. |
+| `src/npp/model.py` | Stage 3. Circular-CNN fold encoder plus a relational transformer (the harmonic/alias/window pair bias is optional and off by default), GLOBAL and NONE tokens, and heads for selection, P(periodic), Δf/σ and class. |
+| `src/npp/infer.py` | Stage 4 and `predict` (one model or an ensemble list). Exact multiband Fourier χ² refinement (harmonics by BIC); σ from Fisher, a night-block bootstrap, a 4-segment jackknife and the network's σ; `p_detected` = 1 − P(NONE). |
+| `src/npp/refine_gpu.py` | Stage 4 on the GPU (float64, batched trig sums + Cholesky). Parity with the CPU reference is exact; 7–12× faster end to end. |
+| `src/npp/data.py` | real-data loaders: ASAS-SN benchmark, Stripe 82 RR Lyrae, ZTF, OGLE, Gaia, TESS, Rubin/LSST (best 3 of ugrizy). |
+| `src/train.py` | training on the infinite simulator stream. |
+| `src/eval_sim.py`, `src/eval_real.py`, `src/baselines.py`, `src/fap_baseline.py`, `src/sigma_split_test.py` | evaluation (simulated test set; real sets vs cuPeriod GLS/MHAOV/PDM/CE; Lomb-Scargle FAP; split-half σ test, `--cpu` for the numpy stage 4). |
+| `src/analysis.py`, `src/make_figures.py`, `src/plot_examples.py`, `src/speed.py` | report tables, figures, throughput. |
+| `src/master.ps1`, `src/final_eval.ps1`, `src/master_ens2.ps1`, `src/eval_round2.ps1`, `src/master_prod.ps1`, `src/master_prod_tail.ps1` | GPU-polite schedulers that wait for the owner's GPU jobs. Round 1: v1 resume → v2 → ablations, each evaluated. Round 2: ensemble training → full evaluation. Round 3: production model → five-survey validation (the tail script finishes the GPU-only null sets). |
+| `src/refine_check.py`, `src/round2_summary.py`, `src/prod_summary.py` | GPU-vs-CPU stage-4 parity; round-2 and production model comparison tables. |
+| `src/check_sim.py`, `src/check_spectral.py`, `src/check_recall.py` | development checks: simulator gallery, CUDA kernels vs a brute-force least-squares reference, candidate recall. |
+| `src/check_cpu_stage1.py`, `src/run_cpu_e2e.sh`, `src/cpu_parity_gpu.ps1` | the CPU stage 1: vs brute force (`ref`), vs the CUDA kernels (`cuda`, GPU-gated by the .ps1), throughput (`speed`), and the full CPU pipeline vs the stored GPU run (`e2e`). |
+| `data_scripts/`, `data/{ztf,ogle,gaia,tess,lsst}/` | validation-set builders and READMEs: ZTF DR24 (IRSA); OGLE V/I and Gaia DR3 G/BP/RP (read-only extracts from the owner's `varchive` archive); TESS from MAST via lightkurve (`tess_build.py`); Rubin LSSTCam alert photometry from the ALeRCE and Fink public APIs (`lsst_build.py crawl / match / fetch`). Targets and periods for both come from varchive's VSX spine. The ASAS-SN and Stripe 82 sets (`data/asassn`, `data/s82`) are copies of cuPeriod's benchmark datasets. |
+| `src/eval_tess_lsst.ps1` | TESS/Rubin evaluation: NPP on CPU and GPU (GPU-gated), split tests, baselines, FAP, CPU-vs-GPU comparison. |
+| `models/` | **`npp_prod_v3.pt`: the production model's weights** (in git). |
+| `runs/` | training checkpoints, not in git: **`prod_v3/ckpt.pt` (the production model: no pair bias, simulator v3, 52k steps from scratch)**, `v1/ckpt_final.pt`, `v2ft/ckpt.pt` (round-1 final, pair bias), `ens_201`–`ens_204` (no pair bias, fine-tuned from v2), `ens_101`/`ens_102` (from scratch), `a0_full`/`a1_nopair`/`a2_noattn` (ablations). |
+| `results/`, `figures/` | all evaluation outputs; `results/tables.md` collects the tables. |
+
+## Reproduce
+
+From the repository root, with `python` the repository's venv (`.venv/Scripts/python.exe` on
+Windows). The `src/*.ps1` schedulers run these steps unattended and wait for the GPU when other
+jobs hold it. Round 1:
+
+```bash
+python -u src/train.py --run runs/v1 --steps 40000 --eval-every 2000
+NPP_SIM_VERSION=2 python -u src/train.py --run runs/v2ft --init runs/v1/ckpt_final.pt --steps 12000 --lr 1e-4 --warmup 300 --seed 7
+python src/eval_sim.py runs/v2ft/ckpt.pt --tag v2 --batches 64
+python src/baselines.py s82          # likewise s82_ugr, s82_r, asassn; ztf --periodic-only --methods GLS,PDM,CE
+python src/fap_baseline.py ztf       # likewise asassn, asassn_shuf, s82, s82_shuf
+python src/eval_real.py runs/v2ft/ckpt.pt ztf --tag v2   # likewise the other sets
+python src/sigma_split_test.py results/npp_v2_ztf.parquet ztf
+python src/analysis.py v2 v1 a0 a1 a2 > results/tables.md
+python src/make_figures.py --tag v2
+```
+
+The production model (round 3), trained and validated by `src/master_prod.ps1`:
+
+```bash
+NPP_SIM_VERSION=3 python -u src/train.py --run runs/prod_v3 --steps 52000 --eval-every 4000 --seed 31 --workers 6
+NPP_SIM_VERSION=3 python src/eval_sim.py runs/prod_v3/ckpt.pt --tag prod_simv3 --batches 64
+python src/eval_real.py runs/prod_v3/ckpt.pt ogle --tag prod   # likewise ztf, asassn, s82*, gaia, *_shuf
+python src/sigma_split_test.py results/npp_prod_ogle.parquet ogle
+python src/prod_summary.py > results/tables_prod.md
+python src/export_weights.py runs/prod_v3/ckpt.pt models/npp_prod_v3.pt
+```
+
+TESS and Rubin (REPORT §13) are run by `src/eval_tess_lsst.ps1`.

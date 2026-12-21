@@ -1,0 +1,3 @@
+gaia [Fisher]: N=787  median|z|=1.41 (0.674 ideal)  |z|<1 0.37 (0.68)  |z|<2 0.64 (0.95)  |z|<3 0.76
+gaia [max(Fisher, night-bootstrap)]: N=787  median|z|=1.26 (0.674 ideal)  |z|<1 0.42 (0.68)  |z|<2 0.70 (0.95)  |z|<3 0.81
+gaia [max(Fisher, bootstrap, 4-segment jackknife)]: N=787  median|z|=0.51 (0.674 ideal)  |z|<1 0.75 (0.68)  |z|<2 0.91 (0.95)  |z|<3 0.96

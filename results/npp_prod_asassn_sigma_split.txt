@@ -1,0 +1,3 @@
+asassn [Fisher]: N=96  median|z|=1.50 (0.674 ideal)  |z|<1 0.35 (0.68)  |z|<2 0.59 (0.95)  |z|<3 0.75
+asassn [max(Fisher, night-bootstrap)]: N=96  median|z|=1.21 (0.674 ideal)  |z|<1 0.41 (0.68)  |z|<2 0.71 (0.95)  |z|<3 0.83
+asassn [max(Fisher, bootstrap, 4-segment jackknife)]: N=96  median|z|=0.59 (0.674 ideal)  |z|<1 0.69 (0.68)  |z|<2 0.94 (0.95)  |z|<3 0.97

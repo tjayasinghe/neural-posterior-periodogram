@@ -1,0 +1,3 @@
+ztf [Fisher]: N=627  median|z|=2.96 (0.674 ideal)  |z|<1 0.24 (0.68)  |z|<2 0.40 (0.95)  |z|<3 0.50
+ztf [max(Fisher, night-bootstrap)]: N=627  median|z|=2.26 (0.674 ideal)  |z|<1 0.30 (0.68)  |z|<2 0.46 (0.95)  |z|<3 0.61
+ztf [max(Fisher, bootstrap, 4-segment jackknife)]: N=627  median|z|=0.99 (0.674 ideal)  |z|<1 0.51 (0.68)  |z|<2 0.76 (0.95)  |z|<3 0.86

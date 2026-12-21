@@ -1,0 +1,26 @@
+== tess (458 stars) tag=prod
+NPP            exact1% 0.688  harmonic1% 0.762   (n=458)
+top-z peak     exact1% 0.441  harmonic1% 0.681
+candidate recall 0.871
+CE             exact1% 0.459  harmonic1% 0.710
+GLS            exact1% 0.406  harmonic1% 0.716
+MHAOV          exact1% 0.461  harmonic1% 0.699
+PDM            exact1% 0.507  harmonic1% 0.736
+GOLD (reference period independently confirmed, n=458): NPP exact1% 0.688 harmonic1% 0.762
+   GOLD CE       exact1% 0.459  harmonic1% 0.710
+   GOLD GLS      exact1% 0.406  harmonic1% 0.716
+   GOLD MHAOV    exact1% 0.461  harmonic1% 0.699
+   GOLD PDM      exact1% 0.507  harmonic1% 0.736
+by type (NPP exact / n):
+   DCEP       0.85 / 40
+   DSCT       0.55 / 40
+   EA         0.85 / 40
+   EB         0.70 / 40
+   ELL        0.72 / 40
+   EW         0.95 / 40
+   HADS       0.93 / 40
+   ROT        0.23 / 40
+   RRAB       0.90 / 40
+   RRC        0.72 / 40
+   SR         0.00 / 30
+   T2CEP      0.68 / 28

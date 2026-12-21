@@ -1,0 +1,49 @@
+periodic N=2041  candidate recall 0.703
+accuracy (exact period within tolerance), all periodic:
+   npp=0.558  top=0.346  gls_mb=0.398  ls_b1=0.396  mh3=0.361  aov=0.265
+detectable subset (z_true>5, N=1447):
+   npp=0.773  top=0.482  gls_mb=0.554  ls_b1=0.551  mh3=0.506  aov=0.373
+by class (detectable subset):  npp | best-classical-channel | top-z
+   CEP      n= 131  npp 0.86 | 0.86 | 0.72
+   DSCT     n= 145  npp 0.72 | 0.76 | 0.66
+   EA       n=  95  npp 0.62 | 0.29 | 0.25
+   EB       n=  60  npp 0.77 | 0.48 | 0.28
+   ELL      n=   9  npp 0.11 | 0.22 | 0.00
+   EW       n= 201  npp 0.89 | 0.17 | 0.11
+   GDOR     n=  43  npp 0.63 | 0.70 | 0.53
+   GENERIC  n= 110  npp 0.72 | 0.69 | 0.60
+   MIRA     n=  67  npp 0.88 | 0.84 | 0.40
+   ROT      n= 113  npp 0.52 | 0.48 | 0.44
+   RRAB     n= 190  npp 0.94 | 0.87 | 0.69
+   RRC      n= 112  npp 0.91 | 0.88 | 0.79
+   RRD      n=  43  npp 0.88 | 0.77 | 0.74
+   RVTAU    n=  32  npp 0.59 | 0.31 | 0.16
+   SR       n=  96  npp 0.57 | 0.61 | 0.23
+by cadence (detectable subset):
+   ASASSN   n= 254  npp 0.81 | 0.61 | 0.59
+   GAIA     n= 182  npp 0.72 | 0.54 | 0.38
+   LSST     n=  95  npp 0.63 | 0.44 | 0.23
+   OGLE     n= 134  npp 0.84 | 0.67 | 0.63
+   RANDOM   n= 202  npp 0.83 | 0.61 | 0.55
+   TESS     n= 176  npp 0.72 | 0.48 | 0.45
+   ZTF      n= 404  npp 0.78 | 0.52 | 0.45
+by number of bands (detectable):
+   1 bands n= 399  npp 0.76  gls_mb 0.54  mh3 0.49
+   2 bands n= 561  npp 0.79  gls_mb 0.57  mh3 0.53
+   3 bands n= 487  npp 0.76  gls_mb 0.54  mh3 0.49
+top-probability ECE = 0.0119
+selection NLL = 0.3532  (Brier-style mean (1-p_target)^2 = 0.0867)
+   reliability (bin, mean conf, accuracy, n): [[0.05, 0.089, 0.667, 3], [0.15, 0.153, 0.278, 18], [0.25, 0.244, 0.385, 26], [0.35, 0.358, 0.373, 59], [0.45, 0.452, 0.567, 90], [0.55, 0.549, 0.664, 119], [0.65, 0.651, 0.723, 130], [0.75, 0.757, 0.752, 165], [0.85, 0.858, 0.868, 310], [0.95, 0.979, 0.98, 3176]]
+P(periodic) AUC all = 0.9277
+P(periodic) AUC detectable-periodic vs aperiodic = 0.9719
+false-positive rate at P>0.5 per aperiodic class:
+   CONST      n= 482  FPR 0.050  mean P 0.260
+   DRW        n= 363  FPR 0.022  mean P 0.144
+   FLARE      n= 119  FPR 0.042  mean P 0.270
+   LOWQ       n= 157  FPR 0.089  mean P 0.205
+   MICROLENS  n=  76  FPR 0.026  mean P 0.145
+   OUTBURST   n=  95  FPR 0.011  mean P 0.045
+   REDNOISE   n= 270  FPR 0.070  mean P 0.193
+   SYSTEMATIC n= 183  FPR 0.027  mean P 0.216
+   TREND      n= 154  FPR 0.045  mean P 0.281
+   YSO        n= 156  FPR 0.032  mean P 0.178

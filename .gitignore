@@ -1,0 +1,30 @@
+# Python and tooling
+__pycache__/
+*.py[cod]
+.venv/
+*.log
+.ipynb_checkpoints/
+
+# Large or regenerable research artifacts stay out of git.
+# Training checkpoints (with optimizer state). The production model's weights are committed
+# as models/npp_prod_v3.pt; runs/prod_v3/ckpt.pt is the full checkpoint (src/master_prod.ps1).
+runs/
+data/*/parts/
+# Light-curve data and caches (rebuild with data_scripts/; see each data/<survey>/README.md)
+data/**/*.parquet
+data/*/cache/
+data/*/raw/
+data/*/catalogs/
+data/*/*.err
+data/*/*.out
+data/lsst/targets_vs_only.csv
+# Per-star outputs (regenerate with src/eval_real.py etc.); the .md/.txt summaries are kept
+results/*.parquet
+results/*.err
+results/*.out
+results/*.tmp
+# numba's on-disk JIT cache
+*.nbi
+*.nbc
+# debugging figures
+figures/dbg_*.png

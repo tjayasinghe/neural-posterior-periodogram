@@ -1,0 +1,3 @@
+tess [Fisher]: N=316  median|z|=4.75 (0.674 ideal)  |z|<1 0.13 (0.68)  |z|<2 0.25 (0.95)  |z|<3 0.36
+tess [max(Fisher, night-bootstrap)]: N=316  median|z|=2.88 (0.674 ideal)  |z|<1 0.19 (0.68)  |z|<2 0.38 (0.95)  |z|<3 0.51
+tess [max(Fisher, bootstrap, 4-segment jackknife)]: N=316  median|z|=1.21 (0.674 ideal)  |z|<1 0.43 (0.68)  |z|<2 0.66 (0.95)  |z|<3 0.76

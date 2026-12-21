@@ -1,0 +1,5 @@
+== s82_shuf (100 stars) tag=prod
+NPP            exact1% nan  harmonic1% nan   (n=0)
+top-z peak     exact1% nan  harmonic1% nan
+by type (NPP exact / n):
+   SHUFFLED   nan / 0

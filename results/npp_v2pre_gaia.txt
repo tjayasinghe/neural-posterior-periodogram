@@ -1,0 +1,21 @@
+== gaia (1500 stars) tag=v2pre
+NPP            exact1% 0.728  harmonic1% 0.757   (n=1100)
+top-z peak     exact1% 0.431  harmonic1% 0.608
+candidate recall 0.913
+GOLD (reference period independently confirmed, n=543): NPP exact1% 0.930 harmonic1% 0.956
+P(periodic): periodic vs agn: AUC 0.819; agn with P>0.5: 0.670; periodic with P>0.5: 0.831
+P(periodic): periodic vs const: AUC 0.871; const with P>0.5: 0.125; periodic with P>0.5: 0.831
+by type (NPP exact / n):
+   ACEP       0.98 / 100
+   AGN        nan / 0
+   CONST      nan / 0
+   DCEP_1O    0.98 / 100
+   DCEP_F     0.98 / 100
+   DSCT       0.74 / 100
+   ECL        0.74 / 100
+   LPV_MIRA   0.32 / 100
+   LPV_SR     0.25 / 100
+   ROT        0.17 / 100
+   RRab       0.98 / 100
+   RRc        0.99 / 100
+   T2CEP      0.88 / 100

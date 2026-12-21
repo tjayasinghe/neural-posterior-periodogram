@@ -1,0 +1,26 @@
+== ogle (200 stars) tag=prodcpu
+NPP            exact1% 0.940  harmonic1% 0.960   (n=200)
+top-z peak     exact1% 0.670  harmonic1% 0.900
+candidate recall 0.985
+CE             exact1% 0.680  harmonic1% 0.875
+GLS            exact1% 0.665  harmonic1% 0.900
+MHAOV          exact1% 0.695  harmonic1% 0.920
+PDM            exact1% 0.705  harmonic1% 0.920
+GOLD (reference period independently confirmed, n=200): NPP exact1% 0.940 harmonic1% 0.960
+   GOLD CE       exact1% 0.680  harmonic1% 0.875
+   GOLD GLS      exact1% 0.665  harmonic1% 0.900
+   GOLD MHAOV    exact1% 0.695  harmonic1% 0.920
+   GOLD PDM      exact1% 0.705  harmonic1% 0.920
+by type (NPP exact / n):
+   ACEP       1.00 / 18
+   DCEP_1O    1.00 / 11
+   DCEP_F     1.00 / 13
+   DSCT       0.94 / 16
+   ECL_C      0.95 / 19
+   ECL_D      0.95 / 19
+   ELL        0.92 / 12
+   MIRA       0.89 / 19
+   ROT        0.76 / 21
+   RRab       1.00 / 22
+   RRc        0.91 / 11
+   T2CEP      1.00 / 19

@@ -1,0 +1,21 @@
+== lsst_forced (129 stars) tag=prod
+NPP            exact1% 0.426  harmonic1% 0.457   (n=129)
+top-z peak     exact1% 0.101  harmonic1% 0.264
+candidate recall 0.690
+CE             exact1% 0.116  harmonic1% 0.310
+GLS            exact1% 0.155  harmonic1% 0.372
+MHAOV          exact1% 0.233  harmonic1% 0.450
+PDM            exact1% 0.202  harmonic1% 0.411
+GOLD (reference period independently confirmed, n=129): NPP exact1% 0.426 harmonic1% 0.457
+   GOLD CE       exact1% 0.116  harmonic1% 0.310
+   GOLD GLS      exact1% 0.155  harmonic1% 0.372
+   GOLD MHAOV    exact1% 0.233  harmonic1% 0.450
+   GOLD PDM      exact1% 0.202  harmonic1% 0.411
+by type (NPP exact / n):
+   DSCT       1.00 / 4
+   EA         0.14 / 7
+   ECL        0.19 / 36
+   EW         0.46 / 26
+   ROT        0.17 / 6
+   RRab       0.60 / 42
+   RRc        0.62 / 8

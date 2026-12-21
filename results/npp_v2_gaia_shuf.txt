@@ -1,0 +1,8 @@
+== gaia_shuf (1500 stars) tag=v2
+NPP            exact1% nan  harmonic1% nan   (n=0)
+top-z peak     exact1% nan  harmonic1% nan
+GOLD (reference period independently confirmed, n=0): NPP exact1% nan harmonic1% nan
+P(periodic): periodic vs agn: AUC 0.301; agn with P>0.5: 0.000; periodic with P>0.5: 0.014
+P(periodic): periodic vs const: AUC 0.030; const with P>0.5: 0.050; periodic with P>0.5: 0.014
+by type (NPP exact / n):
+   SHUFFLED   nan / 0

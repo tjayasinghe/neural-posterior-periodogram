@@ -1,0 +1,28 @@
+{
+ "built": "2026-10-26",
+ "n_sources": 140,
+ "per_class": {
+  "RRab": 47,
+  "ECL": 39,
+  "EW": 27,
+  "RRc": 8,
+  "EA": 7,
+  "ROT": 7,
+  "DSCT": 5
+ },
+ "points_median": 356.5,
+ "span_quantiles": {
+  "0.1": 8.0,
+  "0.5": 137.8,
+  "0.9": 234.8
+ },
+ "bands": {
+  "i": 139,
+  "g": 136,
+  "r": 128,
+  "z": 94,
+  "y": 37,
+  "u": 36
+ },
+ "points_clipped_frac": 0.009
+}

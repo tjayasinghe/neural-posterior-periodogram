@@ -1,0 +1,27 @@
+== ztf (200 stars) tag=prodcpu
+NPP            exact1% 0.738  harmonic1% 0.786   (n=145)
+top-z peak     exact1% 0.566  harmonic1% 0.759
+candidate recall 0.883
+CE             exact1% 0.600  harmonic1% 0.766
+GLS            exact1% 0.586  harmonic1% 0.772
+PDM            exact1% 0.614  harmonic1% 0.759
+GOLD (reference period independently confirmed, n=62): NPP exact1% 0.968 harmonic1% 0.984
+   GOLD CE       exact1% 0.774  harmonic1% 0.968
+   GOLD GLS      exact1% 0.758  harmonic1% 0.968
+   GOLD PDM      exact1% 0.758  harmonic1% 0.952
+P(periodic): periodic vs const: AUC 0.956; const with P>0.5: 0.034; periodic with P>0.5: 0.924
+P(periodic): periodic vs qso: AUC 0.977; qso with P>0.5: 0.000; periodic with P>0.5: 0.924
+by type (NPP exact / n):
+   BYDra      0.38 / 8
+   CONST      nan / 0
+   Cep-I      1.00 / 8
+   Cep-II     0.91 / 11
+   DSCT       1.00 / 19
+   EA         1.00 / 11
+   EW         0.87 / 15
+   Mira       0.00 / 15
+   QSO        nan / 0
+   RRab       1.00 / 16
+   RRc        1.00 / 14
+   RSCVn      0.75 / 12
+   SR         0.25 / 16
