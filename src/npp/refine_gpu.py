@@ -78,8 +78,9 @@ def _assembly(P: int, device: str):
 class Problems:
     """Padded float64 tensors for a set of (light curve, mode) refinement problems."""
 
-    def __init__(self, preps, device="cuda"):
+    def __init__(self, preps, device="cuda", fast=False):
         self.device = device
+        self.fast = fast
         n = len(preps)
         N = max(p.t.size for p in preps)
         t = np.zeros((n, N))
@@ -113,6 +114,7 @@ class Problems:
     def sub(self, idx):
         s = Problems.__new__(Problems)
         s.device = self.device
+        s.fast = self.fast
         for k in ("t", "y", "w", "band", "blk", "seg", "nb", "npts", "T", "onehot"):
             setattr(s, k, getattr(self, k)[idx])
         return s
@@ -176,7 +178,6 @@ def _chi2_from_sums(pr, sums, Hp, Hmax, wmult=None):
     and band (masked parameters become identity rows with zero right-hand side)."""
     reW, imW, reY, imY, swy2 = sums
     P = 2 * Hmax + 1
-    k1, k2, re1, re2, im1, im2, rk, rim = _assembly(P, str(pr.device))
     n, R, F, B, _ = reW.shape
     hb = torch.clamp(torch.minimum(Hp[:, None].expand(n, B), (pr.nb - 2) // 4), min=0)  # (n,B)
     present = pr.nb > 0
@@ -185,6 +186,12 @@ def _chi2_from_sums(pr, sums, Hp, Hmax, wmult=None):
         active = (cnt >= 3) & present[:, None]  # (n,R,B)
     else:
         active = present[:, None].expand(n, R, B)
+    if pr.fast and reW.is_cuda:
+        from .normal_cuda import quadratic
+        q = quadratic(sums, hb, Hmax)
+        chi = ((swy2[:, :, None, :] - q) * active[:, :, None, :]).sum(-1)
+        return chi, ((2 * hb + 1) * present).sum(1)
+    k1, k2, re1, re2, im1, im2, rk, rim = _assembly(P, str(pr.device))
     valid = torch.arange(P, device=pr.device)[None, None, :] <= 2 * hb[..., None]  # (n,B,P)
     vflat = valid[:, None, None].expand(n, R, F, B, P).reshape(-1, P).to(_DT)
     M = n * R * F * B
@@ -327,12 +334,27 @@ def sigma_jackknife(pr, f_hat, sigma0, Hp, n_seg=4):
     return torch.sqrt((n_seg - 1) / n_seg * ((fs - fs.mean(1, keepdim=True)) ** 2).sum(1))
 
 
+def _batches(sizes, limit, padded_limit):
+    """Group similar lengths, bounding the size of the padded epoch axis."""
+    order = np.argsort(sizes)
+    start = 0
+    for end, idx in enumerate(order):
+        count = end + 1 - start
+        if count > 1 and (count > limit or (padded_limit and sizes[idx] * count > padded_limit)):
+            yield order[start:end]
+            start = end
+    if start < len(order):
+        yield order[start:]
+
+
 def refine_batch(preps, f_c, uncert=None, n_boot=30, seed=0, device="cuda", max_problems=128,
-                 fallback_sigma=None):
+                 fallback_sigma=None, fast=False, max_padded_points=None):
     """Refine many modes. preps: list of PreparedLC (one per problem), f_c: (n,) start freqs.
     ``uncert``: boolean (n,) -- which problems also get bootstrap + jackknife sigmas.
     ``fallback_sigma``: (n,) -- if given, a problem whose minimum wanders more than 0.6/T from
     f_c keeps f_c with this sigma (as infer.predict does), before the resampling sigmas.
+    ``fast``: use the fused CUDA solver on GPU with CuPy installed.
+    ``max_padded_points``: optional batch size times maximum curve length bound.
     Returns dict of numpy arrays: f, sigma_fisher, sigma_boot, sigma_jack, n_harm, chi2_red,
     wandered."""
     n = len(preps)
@@ -345,10 +367,8 @@ def refine_batch(preps, f_c, uncert=None, n_boot=30, seed=0, device="cuda", max_
     uncert = np.zeros(n, bool) if uncert is None else np.asarray(uncert, bool)
     gen = torch.Generator(device=device)
     gen.manual_seed(seed)
-    order = np.argsort([p.t.size for p in preps])  # similar sizes together (less padding)
-    for s in range(0, n, max_problems):
-        idx = order[s : s + max_problems]
-        pr = Problems([preps[i] for i in idx], device)
+    for idx in _batches([p.t.size for p in preps], max_problems, max_padded_points):
+        pr = Problems([preps[i] for i in idx], device, fast=fast)
         f0 = torch.as_tensor(np.asarray(f_c)[idx], device=device, dtype=_DT)
         Hp_all = choose_harmonics(pr, f0)
         # buckets of similar H: the cost of a batch scales with its largest H

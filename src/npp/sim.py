@@ -26,6 +26,7 @@ import numpy as np
 #: ELL/EB/EA; RV Tau labels that follow the visible alternation (formal double period only when
 #: the alternating minima are visible, else the single period); more Gaia cadences and AGN-like
 #: DRW nulls, drawn more often for sparse (Gaia, LSST) cadences.
+#: Version 4 adds early Rubin campaigns, TESS artifacts and quadratic phase drift.
 SIM_VERSION = int(os.environ.get("NPP_SIM_VERSION", "1"))
 
 YEAR = 365.25
@@ -60,6 +61,8 @@ CADENCES = ["ZTF", "ASASSN", "GAIA", "LSST", "OGLE", "TESS", "RANDOM"]
 CADENCE_WEIGHTS = [0.25, 0.15, 0.12, 0.13, 0.10, 0.10, 0.15]
 if SIM_VERSION >= 3:  # more Gaia-like sparse cadences
     CADENCE_WEIGHTS = [0.22, 0.15, 0.18, 0.13, 0.10, 0.10, 0.12]
+if SIM_VERSION >= 4:
+    CADENCE_WEIGHTS = [0.18, 0.12, 0.16, 0.20, 0.09, 0.16, 0.09]
 
 LSST_LAMBDA = {"u": 367.0, "g": 482.0, "r": 622.0, "i": 755.0, "z": 869.0, "y": 971.0}
 MAX_POINTS_PER_BAND = 1500
@@ -265,6 +268,21 @@ def cad_gaia(rng):
 
 
 def cad_lsst(rng):
+    if SIM_VERSION >= 4 and rng.random() < 0.7:
+        # Forced photometry in dense runs, optionally followed by sparse alerts.
+        nights = np.sort(rng.choice(13, rng.integers(3, 11), replace=False))
+        tail = rng.random() < 0.75
+        bands = rng.choice(list(LSST_LAMBDA), rng.integers(2, 4), replace=False)
+        ts = []
+        for _ in bands:
+            groups = [nt + rng.uniform(0, 0.2) + np.arange(rng.integers(4, 45))
+                      * rng.uniform(30, 120) / 86400 for nt in nights]
+            if tail:
+                count = rng.integers(6, 35)
+                groups.append(rng.choice(np.arange(18, 200), count, replace=False)
+                              + rng.uniform(0, 0.2, count))
+            ts.append(np.sort(np.concatenate(groups)))
+        return ts, [LSST_LAMBDA[b] for b in bands]
     t_span = _logu(rng, 150, 3650)
     season = rng.uniform(150, 240)
     nights = _nights(rng, t_span, season, _logu(rng, 0.04, 0.35))
@@ -417,7 +435,10 @@ def sig_rrd(rng):
     dom = p1 if a1 >= a0 else p0
     fa = _periodic_from_coef(rng, _pulsator_coef(rng, 0.42), p1, a1, 1.1)
     fb = _periodic_from_coef(rng, _pulsator_coef(rng, 0.2), p0, a0, 1.1)
-    return dom, lambda ts, lams: [x + y for x, y in zip(fa(ts, lams), fb(ts, lams))]
+    def both(ts, lams):
+        return [x + y for x, y in zip(fa(ts, lams), fb(ts, lams))]
+    both.secondary = (1 / (p0 if dom == p1 else p1),)
+    return dom, both
 
 
 def sig_cep(rng):
@@ -461,7 +482,10 @@ def _multimode(rng, freqs, amps, beta, shapes=None):
     for i, (f, a) in enumerate(zip(freqs, amps)):
         coef = shapes[i] if shapes is not None else np.array([1.0 + 0j]) * 0.5
         parts.append(_periodic_from_coef(rng, coef, 1.0 / f, a, beta, phase_lag=0.005))
-    return lambda ts, lams: [sum(p) for p in zip(*[fn(ts, lams) for fn in parts])]
+    def combined(ts, lams):
+        return [sum(p) for p in zip(*[fn(ts, lams) for fn in parts])]
+    combined.secondary = tuple(freqs[1:])
+    return combined
 
 
 def sig_dsct(rng):
@@ -954,6 +978,24 @@ def _censor(rng, ts, ys, dys):
 # top level
 # --------------------------------------------------------------------------------------
 
+def _instrument_v4(rng, cad, ts, ys, dys):
+    if cad == "TESS" and rng.random() < 0.55:
+        # Scattered light around downlinks and brief pointing disturbances.
+        t, y = ts[0], ys[0]
+        phase = (t + rng.uniform(-1, 1)) % 13.7
+        y += rng.choice([-1, 1]) * _logu(rng, 0.003, 0.4) * np.exp(-phase / rng.uniform(0.2, 3))
+        dt = (t + rng.random()) % rng.uniform(2, 6)
+        y += rng.normal(0, 0.04) * np.exp(-dt / 0.045)
+        bad = rng.random(len(t)) < rng.uniform(0, 0.01)
+        y[bad] += rng.standard_t(3, bad.sum()) * _logu(rng, 0.05, 1)
+    if cad == "LSST" and max(np.sum(t < 14) for t in ts) >= 12:
+        for i, (t, y, e) in enumerate(zip(ts, ys, dys)):
+            # Approximate difference-image selection only outside the campaign.
+            keep = (t < 14) | (np.abs(y - np.median(y)) > 5 * e)
+            if keep.sum() >= 5:
+                ts[i], ys[i], dys[i] = t[keep], y[keep], e[keep]
+
+
 def _draw_cadence(rng, cadence=None):
     for _ in range(50):
         name = cadence or CADENCES[rng.choice(len(CADENCES), p=CADENCE_WEIGHTS)]
@@ -998,7 +1040,17 @@ def simulate(rng: np.random.Generator, periodic: bool | None = None, cls: str | 
         else:
             # fall back to an aperiodic curve rather than an impossible label
             return simulate(rng, periodic=False, cadence=cad)
-        mags = fn(ts, lams)
+        times = ts
+        if SIM_VERSION >= 4:
+            meta["secondary"] = getattr(fn, "secondary", ())
+            if rng.random() < 0.15 and t_span > 10 * period:
+                # f_true is the mid-baseline frequency. Phase in cycles is
+                # f_true * dt + 0.5 * fdot * dt**2, with at most 0.25 cycles at an end.
+                fdot = rng.uniform(-2, 2) / t_span**2
+                mid = (t_all.min() + t_all.max()) / 2
+                times = [t + 0.5 * fdot * period * (t - mid)**2 for t in ts]
+                meta["fdot"] = fdot
+        mags = fn(times, lams)
         # nuisance variability on top of periodic signals
         if rng.random() < 0.15:
             amp_sig = np.median([np.ptp(m) for m in mags])
@@ -1031,6 +1083,8 @@ def simulate(rng: np.random.Generator, periodic: bool | None = None, cls: str | 
             sysm = nul_systematic(rng, ts, lams, sigma=base)
             ys = [y + s_ for y, s_ in zip(ys, sysm)]
         ts, ys, dys = _censor(rng, ts, ys, dys)
+    if SIM_VERSION >= 4:
+        _instrument_v4(rng, cad, ts, ys, dys)
     t = np.concatenate(ts)
     y = np.concatenate([yy + mean_mag + o for yy, o in zip(ys, offs)])
     dy = np.concatenate(dys)

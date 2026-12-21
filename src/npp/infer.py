@@ -33,6 +33,7 @@ def load_model(path, device="cuda"):
     pipeline.FOLD_COMMON_SCALE = bool(ck.get("fold_common_scale", False))
     m = NPP(**kw).to(device)
     m.load_state_dict(ck["model"])
+    m.sim_version = ck.get("sim_version")
     m.fold_common_scale = pipeline.FOLD_COMMON_SCALE
     m.eval()
     return m
@@ -208,6 +209,17 @@ def _ensemble_outputs(models, batch):
             0.5 * torch.log(var.clamp(min=1e-12)).cpu().numpy(), agree.cpu().numpy())
 
 
+def _apply_refinement(m, r, q, p_qp):
+    """Attach a Fourier solution and combine local and neural widths."""
+    m.update(n_harm=int(r["n_harm"][q]), chi2_red=float(r["chi2_red"][q]),
+             sigma_fisher=float(r["sigma_fisher"][q]), f=float(r["f"][q]))
+    s_lik = m["sigma_fisher"]
+    if np.isfinite(r["sigma_jack"][q]):
+        m.update(sigma_boot=float(r["sigma_boot"][q]), sigma_jack=float(r["sigma_jack"][q]))
+        s_lik = float(np.nanmax([s_lik, r["sigma_boot"][q], r["sigma_jack"][q]]))
+    m["sigma_f"] = float(np.hypot(s_lik, p_qp * m["sigma_nn"]))
+
+
 @torch.no_grad()
 def predict(model, lcs, device="cuda", batch_size=64, n_modes=5, min_prob=0.02, do_refine=True,
             n_boot=30, refine_backend=None):
@@ -256,6 +268,7 @@ def predict(model, lcs, device="cuda", batch_size=64, n_modes=5, min_prob=0.02, 
         for i in range(len(chunk)):
             T = prepared[i][0].t_span
             order = np.argsort(-prob[i, :K_MAX])
+            order = order[info["mask"][i, order]]
             modes = []
             for j in order[:n_modes]:
                 if prob[i, j] < min_prob and modes:
@@ -288,15 +301,7 @@ def predict(model, lcs, device="cuda", batch_size=64, n_modes=5, min_prob=0.02, 
                         r["sigma_boot"][q] = sigma_bootstrap(p, f_hat, sig, h, n_boot)
                         r["sigma_jack"][q] = sigma_jackknife(p, f_hat, sig, h, 4)
             for q, (i, k) in enumerate(problems):
-                m = all_modes[i][k]
-                p_qp = float(cls[i, QP_IDS].sum())
-                m.update(n_harm=int(r["n_harm"][q]), chi2_red=float(r["chi2_red"][q]),
-                         sigma_fisher=float(r["sigma_fisher"][q]), f=float(r["f"][q]))
-                s_lik = m["sigma_fisher"]
-                if np.isfinite(r["sigma_jack"][q]):
-                    m.update(sigma_boot=float(r["sigma_boot"][q]), sigma_jack=float(r["sigma_jack"][q]))
-                    s_lik = float(np.nanmax([s_lik, r["sigma_boot"][q], r["sigma_jack"][q]]))
-                m["sigma_f"] = float(np.hypot(s_lik, p_qp * m["sigma_nn"]))
+                _apply_refinement(all_modes[i][k], r, q, float(cls[i, QP_IDS].sum()))
         else:
             for modes in all_modes:
                 for m in modes:
@@ -322,10 +327,11 @@ def predict(model, lcs, device="cuda", batch_size=64, n_modes=5, min_prob=0.02, 
                 "best_period_err": modes[0]["period_err"] if modes else np.nan,
                 "best_prob": modes[0]["prob"] if modes else 0.0,
                 "class_top": [(CLASSES[k], float(cls[i, k])) for k in top],
+                "class_prob": dict(zip(CLASSES, map(float, cls[i]))),
                 "t_span": T,
                 "freqs": info["freqs"][i][info["mask"][i]],
                 "cand_prob": prob[i, :K_MAX][info["mask"][i]],
-                "base0_period": 1.0 / float(info["freqs"][i, 0]),
+                "base0_period": 1.0 / float(info["freqs"][i, 0]) if info["mask"][i, 0] else np.nan,
             })
     return results
 

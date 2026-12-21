@@ -1,0 +1,6 @@
+Simulator 4, n=2048, seed=74193, device=cuda, n_boot=0
+v3 595/1011 within tolerance, 557 also detected, detection Brier 0.0687, ECE 0.0253
+v4 592/1011 within tolerance, 563 also detected, detection Brier 0.0633, ECE 0.0199
+RRD eligible=97, reported=65, matched=64
+DSCT eligible=15, reported=12, matched=8
+GDOR eligible=52, reported=25, matched=19

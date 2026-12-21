@@ -1,5 +1,9 @@
 # NPP: the Neural Posterior Periodogram
 
+**[NPP v4.2](V42.md) is the latest research version.** It uses the v4 weights
+and is the default for those weights in `src/eval_real.py`. See the
+[four-version benchmark and independent Mira validation](results/tables_v42.md).
+
 A simulation-trained, candidate-relational neural periodogram for irregularly sampled,
 multi-band (≤3 filters) light curves. For each light curve it returns:
 
@@ -16,6 +20,8 @@ Rubin LSSTCam alerts. On every survey it beats the classical methods (GLS, MHAOV
 conditional entropy) run on the same frequency grids, most of all on eclipsing binaries.
 
 - [REPORT.md](REPORT.md): results, four research rounds.
+- [NPP v4](V4.md) and the [paired seven-survey benchmark](results/tables_v4.md).
+- [NPP v4.1](V41.md) and the [v3, v4 and v4.1 comparison](results/tables_v41.md).
 - [DESIGN.md](DESIGN.md): the method.
 - [literature_review.md](literature_review.md): prior art.
 
@@ -41,16 +47,22 @@ uv sync --extra gpu --extra baselines
 The light-curve data (`data/<survey>/*.parquet`, about 1 GB) and the training checkpoints
 (`runs/`) are not in git. Each `data/<survey>/README.md` says how its set was built.
 
-## Quick start
+## Quick start with NPP v4.2
 
 ```python
-import sys; sys.path.insert(0, "src")
-from npp.infer import load_model, predict
-from npp.pipeline import LCInput
+import sys
+import torch
 
-model = load_model("models/npp_prod_v3.pt")   # no GPU: load_model(path, "cpu")
+sys.path.insert(0, "src")
+from npp.infer import load_model
+from npp.pipeline import LCInput
+from npp.v4 import predict_v42
+
+device = "cuda" if torch.cuda.is_available() else "cpu"
+model = load_model("models/npp_prod_v4.pt", device=device)
 lc = LCInput(t=t, y=mag, dy=err, band=band_index, lam=[472.0, 633.0], f_max=50.0)
-res = predict(model, [lc])[0]                 # no GPU: predict(..., device="cpu")
+res = predict_v42(model, [lc], device=device)[0]
+print(res["best_period"], res["best_period_err"], res["p_detected"])
 res["modes"]        # [{period, period_err, prob, ...}, ...]
 res["p_detected"]   # 1 - P(NONE): is the period among the candidates? (detection)
 res["p_periodic"], res["log10_bayes_factor"], res["class_top"]
@@ -58,8 +70,57 @@ res["p_periodic"], res["log10_bayes_factor"], res["class_top"]
 
 - `band_index` numbers each epoch's band 0..n-1 in order of increasing wavelength.
 - `lam` gives those bands' effective wavelengths in nm. At most 3 bands.
-- `models/npp_prod_v3.pt` is the production model (round 3: simulator v3, no pair bias), as
-  weights only. `runs/prod_v3/ckpt.pt`, when present, is the same model with its optimizer state.
+
+V4.2 allows short-baseline frequency corrections when well-sampled passbands
+agree. It restored four matches on the original benchmark and tied v4.1 on
+[600 independent Miras](V42.md#independent-results).
+
+To evaluate a survey with the latest research pipeline, run
+`python src/eval_real.py models/npp_prod_v4.pt gaia`. Use `--pipeline v4.2`
+to pin the version. The CLI uses the output tag `v42` for either invocation.
+
+### Earlier versions
+
+Use `--pipeline v4.1`, `--pipeline v4` or `--pipeline v3` to reproduce an
+earlier pipeline. The v3 production model uses `models/npp_prod_v3.pt`
+with `npp.infer.predict`. The CLI keeps that pipeline for v3 checkpoints.
+
+### NPP v4 research release
+
+The v4 checkpoint is fine-tuned from v3 on 230,400 new simulated curves. Use
+`predict_v4` for the full method, including a second search when cadence or outliers
+warrant it, a robust fit with optional frequency drift, photometric/orbital interpretations
+and residual period searches. The original `predict` keeps the v3 algorithm with either
+set of weights.
+
+```python
+from npp.v4 import predict_v4
+
+model4 = load_model("models/npp_prod_v4.pt", device="cpu")
+res4 = predict_v4(model4, [lc], device="cpu")[0]
+print(res4["best_period"], res4["p_detected"], res4["view"])
+print(res4["period_pairs"], res4["secondary"])
+```
+
+The new joint weights and residual scores are exploratory. Check the
+[evaluation and limitations](V4.md) before interpreting them as physical measurements.
+
+### NPP v4.1
+
+Use the **same v4 weights** for the optimized inference path. Below ten observed
+cycles, v4.1 keeps the Fourier frequency fixed during outlier reweighting.
+The original `predict_v4` entry point is still available.
+
+```python
+from npp.v4 import predict_v41
+
+model4 = load_model("models/npp_prod_v4.pt", device="cuda")
+res41 = predict_v41(model4, [lc], device="cuda")[0]
+print(res41["best_period"], res41["p_detected"])
+```
+
+For CPU use, pass `device="cpu"` to both calls. The evaluation CLI selects this
+version explicitly with `--pipeline v4.1`. See [V41.md](V41.md) for timing details.
 
 ## Layout
 
@@ -82,7 +143,7 @@ res["p_periodic"], res["log10_bayes_factor"], res["class_top"]
 | `src/check_cpu_stage1.py`, `src/run_cpu_e2e.sh`, `src/cpu_parity_gpu.ps1` | the CPU stage 1: vs brute force (`ref`), vs the CUDA kernels (`cuda`, GPU-gated by the .ps1), throughput (`speed`), and the full CPU pipeline vs the stored GPU run (`e2e`). |
 | `data_scripts/`, `data/{ztf,ogle,gaia,tess,lsst}/` | validation-set builders and READMEs: ZTF DR24 (IRSA); OGLE V/I and Gaia DR3 G/BP/RP (read-only extracts from the owner's `varchive` archive); TESS from MAST via lightkurve (`tess_build.py`); Rubin LSSTCam alert photometry from the ALeRCE and Fink public APIs (`lsst_build.py crawl / match / fetch`). Targets and periods for both come from varchive's VSX spine. The ASAS-SN and Stripe 82 sets (`data/asassn`, `data/s82`) are copies of cuPeriod's benchmark datasets. |
 | `src/eval_tess_lsst.ps1` | TESS/Rubin evaluation: NPP on CPU and GPU (GPU-gated), split tests, baselines, FAP, CPU-vs-GPU comparison. |
-| `models/` | **`npp_prod_v3.pt`: the production model's weights** (in git). |
+| `models/` | `npp_prod_v4.pt` for v4.2, v4.1 and v4. The earlier v3 production model uses `npp_prod_v3.pt`. |
 | `runs/` | training checkpoints, not in git: **`prod_v3/ckpt.pt` (the production model: no pair bias, simulator v3, 52k steps from scratch)**, `v1/ckpt_final.pt`, `v2ft/ckpt.pt` (round-1 final, pair bias), `ens_201`–`ens_204` (no pair bias, fine-tuned from v2), `ens_101`/`ens_102` (from scratch), `a0_full`/`a1_nopair`/`a2_noattn` (ablations). |
 | `results/`, `figures/` | all evaluation outputs; `results/tables.md` collects the tables. |
 

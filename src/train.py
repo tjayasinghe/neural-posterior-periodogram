@@ -30,7 +30,10 @@ class SimStream(IterableDataset):
 
     def __iter__(self):
         wi = torch.utils.data.get_worker_info()
-        rng = np.random.default_rng([self.seed, wi.id if wi else 0, os.getpid()])
+        stream = [self.seed, wi.id if wi else 0]
+        if _pl.SIM_VERSION < 4:
+            stream.append(os.getpid())
+        rng = np.random.default_rng(stream)
         while True:
             lcs = [from_sim(simulate(rng)) for _ in range(self.bs)]
             yield lcs, [prepare_lc(lc) for lc in lcs]

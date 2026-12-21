@@ -1,6 +1,6 @@
 """Run NPP on a real dataset and score it against the catalogue and the classical baselines.
 
-    python src/eval_real.py runs/v1/ckpt.pt asassn|s82|s82_ugr|s82_r|ztf [--tag v1]
+    python src/eval_real.py models/npp_prod_v4.pt gaia [--pipeline v4.2]
 """
 
 from __future__ import annotations
@@ -21,6 +21,7 @@ import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from npp import LATEST_PIPELINE  # noqa: E402
 from npp.data import (load_asassn, load_gaia, load_lsst, load_ogle, load_s82, load_tess,  # noqa: E402
                       load_ztf)
 from npp.infer import load_model, predict  # noqa: E402
@@ -77,11 +78,21 @@ def score(df, col, ref="p_cat", tol=0.01):
     return e.mean(), h.mean(), ok.sum()
 
 
+def resolve_pipeline(model, requested):
+    """Use the latest research pipeline for v4 weights and preserve older checkpoints."""
+    if requested != "auto":
+        return requested
+    members = model if isinstance(model, list) else [model]
+    return LATEST_PIPELINE if all(m.sim_version == 4 for m in members) else "v3"
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("ckpt")
     ap.add_argument("dataset")
-    ap.add_argument("--tag", default="v1")
+    ap.add_argument("--tag")
+    ap.add_argument("--pipeline", choices=("auto", "v3", "v4", "v4.1", "v4.2"), default="auto",
+                    help=f"auto selects {LATEST_PIPELINE} for v4 weights and v3 for older checkpoints")
     ap.add_argument("--no-refine", action="store_true")
     ap.add_argument("--n-boot", type=int, default=30)
     ap.add_argument("--device", default="cuda", help="cpu: every stage on the CPU (numba stage 1)")
@@ -92,7 +103,18 @@ def main():
         keep = np.sort(np.random.default_rng(0).choice(len(lcs), args.sample, replace=False))
         lcs, meta = [lcs[i] for i in keep], meta.iloc[keep]
     model = load_model(args.ckpt, args.device)
-    res = predict(model, lcs, device=args.device, do_refine=not args.no_refine, n_boot=args.n_boot)
+    pipeline = resolve_pipeline(model, args.pipeline)
+    v4 = pipeline != "v3"
+    if args.tag is None:
+        args.tag = pipeline.replace(".", "") if v4 else "v1"
+    if v4:
+        from npp.v4 import predict_v4, predict_v41, predict_v42
+        if args.no_refine:
+            ap.error("v4 requires refinement. Use --pipeline v3 --no-refine for a network-only check.")
+        infer = {"v4": predict_v4, "v4.1": predict_v41, "v4.2": predict_v42}[pipeline]
+        res = infer(model, lcs, device=args.device, n_boot=args.n_boot)
+    else:
+        res = predict(model, lcs, device=args.device, do_refine=not args.no_refine, n_boot=args.n_boot)
     rows = []
     for r, (_, m) in zip(res, meta.iterrows()):
         row = dict(m)
@@ -101,6 +123,10 @@ def main():
                    p_base0=r["base0_period"], cls1=r["class_top"][0][0],
                    cls1_p=r["class_top"][0][1],
                    modes=json.dumps([{k: float(v) for k, v in mm.items()} for mm in r["modes"]]))
+        if v4:
+            row.update(view=r["view"], reference_time=r["reference_time"],
+                       p_detected=r["p_detected"], raw_period=r["raw_period"],
+                       period_pairs=json.dumps(r["period_pairs"]), secondary=json.dumps(r["secondary"]))
         # is the catalogue period anywhere among the candidates (recall ceiling)?
         if np.isfinite(m.get("p_cat", np.nan)):
             fc = 1.0 / m["p_cat"]
